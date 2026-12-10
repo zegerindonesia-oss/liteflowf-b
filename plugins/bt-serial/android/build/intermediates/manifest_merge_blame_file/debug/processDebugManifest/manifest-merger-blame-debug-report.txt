@@ -1,0 +1,23 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.flowfnb.btserial" >
+4
+5    <uses-sdk android:minSdkVersion="24" />
+6
+7    <uses-permission
+7-->D:\0. Antigravity\20. APP 1 Milyar\zeger-pos-offline\plugins\bt-serial\android\src\main\AndroidManifest.xml:2:3-93
+8        android:name="android.permission.BLUETOOTH"
+8-->D:\0. Antigravity\20. APP 1 Milyar\zeger-pos-offline\plugins\bt-serial\android\src\main\AndroidManifest.xml:2:20-63
+9        android:maxSdkVersion="30" />
+9-->D:\0. Antigravity\20. APP 1 Milyar\zeger-pos-offline\plugins\bt-serial\android\src\main\AndroidManifest.xml:2:64-90
+10    <uses-permission
+10-->D:\0. Antigravity\20. APP 1 Milyar\zeger-pos-offline\plugins\bt-serial\android\src\main\AndroidManifest.xml:3:3-99
+11        android:name="android.permission.BLUETOOTH_ADMIN"
+11-->D:\0. Antigravity\20. APP 1 Milyar\zeger-pos-offline\plugins\bt-serial\android\src\main\AndroidManifest.xml:3:20-69
+12        android:maxSdkVersion="30" />
+12-->D:\0. Antigravity\20. APP 1 Milyar\zeger-pos-offline\plugins\bt-serial\android\src\main\AndroidManifest.xml:3:70-96
+13    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+13-->D:\0. Antigravity\20. APP 1 Milyar\zeger-pos-offline\plugins\bt-serial\android\src\main\AndroidManifest.xml:4:3-74
+13-->D:\0. Antigravity\20. APP 1 Milyar\zeger-pos-offline\plugins\bt-serial\android\src\main\AndroidManifest.xml:4:20-71
+14
+15</manifest>

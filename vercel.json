@@ -1,0 +1,17 @@
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Access-Control-Allow-Methods", "value": "GET, OPTIONS" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/version.json", "destination": "/version.json" },
+    { "source": "/dist-1.0.1.zip", "destination": "/dist-1.0.1.zip" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
+
