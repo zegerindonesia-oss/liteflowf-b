@@ -47,7 +47,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 
-const CHECKOUT_API_URL = import.meta.env.VITE_CHECKOUT_API_URL || '';
+const CHECKOUT_API_URL =
+  import.meta.env.VITE_CHECKOUT_API_URL ||
+  'https://kfdnckvfcrxsarnjiihs.supabase.co/functions/v1/doku-create-checkout';
 
 function useCountdown() {
   const [secs, setSecs] = useState(() => {
