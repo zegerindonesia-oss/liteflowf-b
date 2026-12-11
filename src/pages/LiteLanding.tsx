@@ -217,6 +217,7 @@ export const LiteLanding = () => {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   const [navMenu, setNavMenu] = useState<string | null>(null);
   const [mobileNav, setMobileNav] = useState(false);
@@ -277,8 +278,16 @@ export const LiteLanding = () => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const openWhatsappFallback = () => {
+    const waText = encodeURIComponent(
+      `Halo Admin Flow F&B Lite, saya mau ambil Promo Rp 199.000 (Sekali Bayar).\nNama: ${name}\nUsaha: ${storeName || '-'}\nEmail Pengiriman Lisensi: ${email}\nNo WA: ${phone}`
+    );
+    window.open(`https://wa.me/6281359180156?text=${waText}`, '_blank');
+  };
+
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
+    setCheckoutError(null);
     if (!name.trim() || !email.trim() || !phone.trim()) {
       return toast.error('Nama, Email, dan No. WhatsApp wajib diisi');
     }
@@ -293,27 +302,32 @@ export const LiteLanding = () => {
             name: name.trim(),
             store_name: storeName.trim() || name.trim(),
             email: email.trim(),
-            phone: phone.trim(),
+            phone: phone.trim().replace(/\D/g, '') || phone.trim(),
             amount: 199000,
           }),
         });
-        const data = await res.json();
-        if (data?.payment_url) {
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data?.payment_url) {
           window.location.href = data.payment_url;
           return;
         }
-        throw new Error(data?.error || 'Gagal membuat tagihan DOKU');
+        const detail =
+          data?.error ||
+          data?.message ||
+          data?.raw?.error?.message ||
+          `HTTP ${res.status} — Gagal membuat tagihan DOKU`;
+        throw new Error(detail);
       } catch (err: any) {
-        toast.error(err?.message || 'Gagal memproses pembayaran, dialihkan ke WhatsApp');
+        const msg = err?.message || 'Gagal menghubungi server pembayaran DOKU';
+        setCheckoutError(msg);
+        toast.error(msg);
+        return;
       } finally {
         setSubmitting(false);
       }
     }
 
-    const waText = encodeURIComponent(
-      `Halo Admin Flow F&B Lite, saya mau ambil Promo Rp 199.000 (Sekali Bayar).\nNama: ${name}\nUsaha: ${storeName || '-'}\nEmail Pengiriman Lisensi: ${email}\nNo WA: ${phone}`
-    );
-    window.open(`https://wa.me/6281359180156?text=${waText}`, '_blank');
+    openWhatsappFallback();
   };
 
   const buyer = RECENT_BUYERS[buyerIdx];
@@ -1065,6 +1079,20 @@ export const LiteLanding = () => {
               <Label className="text-xs">No. WhatsApp *</Label>
               <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="081234567890" required className="rounded-xl" />
             </div>
+
+            {checkoutError && (
+              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 space-y-2">
+                <p className="font-semibold">Gagal membuka DOKU Checkout:</p>
+                <p className="font-mono break-all">{checkoutError}</p>
+                <button
+                  type="button"
+                  onClick={openWhatsappFallback}
+                  className="underline font-semibold text-red-800 hover:text-red-900"
+                >
+                  Atau lanjutkan pemesanan manual via WhatsApp →
+                </button>
+              </div>
+            )}
 
             <button
               type="submit"
