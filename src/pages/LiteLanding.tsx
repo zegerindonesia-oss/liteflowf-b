@@ -1,32 +1,42 @@
-import { useEffect, useState } from 'react';
-import { FlowLogo } from '@/components/flow/FlowLogo';
-import heroImg from '@/assets/flow/hero-businesswoman-user.png';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
 import {
   ArrowRight,
-  BarChart3,
+  ShoppingCart,
+  Package,
+  Gift,
+  Check,
+  X,
+  Sparkles,
+  TrendingUp,
+  ChevronLeft,
+  ChevronRight,
+  Store,
+  Truck,
+  Users,
+  Cloud,
+  Clock,
+  ShieldCheck,
+  Lock,
+  Download,
   BookOpen,
   Calculator,
-  CheckCircle2,
-  Clock,
-  Cloud,
-  Download,
-  FileSpreadsheet,
-  Lock,
-  MessageCircle,
-  Package,
-  Printer,
-  Receipt,
-  ShieldCheck,
-  ShoppingCart,
-  Sparkles,
-  Store,
-  Users,
   Wallet,
 } from 'lucide-react';
+import { FlowShell, Reveal } from '@/components/flow/FlowChrome';
+import { PRODUCTS, SOLUTIONS } from '@/lib/flow-content';
+import heroWoman from '@/assets/flow/hero-businesswoman-user.png';
+import featPos from '@/assets/flow/feat-pos-kasir.jpg';
+import featBom from '@/assets/flow/feat-bahan-resep.jpg';
+import featLoyalty from '@/assets/flow/feat-loyalty-crm.jpg';
+import featBack from '@/assets/flow/feat-back-office.jpg';
+import ecosystemDevices from '@/assets/flow/ecosystem-devices-v2.png.asset.json';
+import featInvoice from '@/assets/flow/feat-invoice.jpg';
+import featFinance from '@/assets/flow/feat-laporan-keuangan.jpg';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 
 const CHECKOUT_API_URL = import.meta.env.VITE_CHECKOUT_API_URL || '';
@@ -52,6 +62,101 @@ function useCountdown() {
   return { h, m, s };
 }
 
+const badges = [
+  { icon: ShoppingCart, t: 'POS Kasir Offline', pos: 'top-[7%] -left-[5%]', d: 0 },
+  { icon: Users, t: 'HRIS & Absen Selfie', pos: 'top-[2%] right-[1%]', d: 0.45 },
+  { icon: Package, t: 'Resep & HPP', pos: 'top-[38%] -left-[10%]', d: 0.9 },
+  { icon: Cloud, t: 'Sync Google Drive', pos: 'top-[32%] -right-[8%]', d: 1.35 },
+  { icon: Gift, t: 'Loyalty & CRM', pos: 'bottom-[24%] -right-[7%]', d: 1.8 },
+  { icon: Truck, t: 'PO & Invoice', pos: 'bottom-[12%] -left-[7%]', d: 2.25 },
+  { icon: TrendingUp, t: 'Looker Studio', pos: 'bottom-[1%] right-[0%]', d: 2.7 },
+];
+
+const ticker = [
+  'POS Touch Offline',
+  'Cetak Struk Bluetooth',
+  'Split Bill & Meja QR',
+  'Resep BOM & HPP',
+  'HRIS Absensi Kamera',
+  'Slip Gaji Otomatis',
+  'PO & Invoice',
+  'Laba Rugi & Neraca',
+  'Auto-Backup Google Drive',
+  'Dashboard Looker Studio',
+  'Export Excel 5 Sheet',
+  'Sekali Bayar Rp 199rb',
+];
+
+const LITE_SLUGS = ['pos-kasir', 'back-office', 'bahan-resep', 'invoice', 'laporan-keuangan', 'loyalty-crm'];
+const LITE_PRODUCTS = PRODUCTS.filter((p) => LITE_SLUGS.includes(p.slug));
+
+const FEATURE_IMAGES: Record<string, string> = {
+  'pos-kasir': featPos,
+  'bahan-resep': featBom,
+  'loyalty-crm': featLoyalty,
+  'back-office': featBack,
+  invoice: featInvoice,
+  'laporan-keuangan': featFinance,
+};
+
+const TABS = [
+  {
+    k: 'Kasir & Operasional',
+    items: [
+      ['POS Kasir Touch', 'Transaksi cepat tanpa internet'],
+      ['Manajemen Meja & QR', 'Denah meja & open bill'],
+      ['Split Bill', 'Pisah tagihan per item / nominal'],
+      ['Promo & Voucher', 'Diskon otomatis di kasir'],
+      ['Cetak Thermal Bluetooth', 'Struk kasir, label & dapur'],
+      ['Kas & Tutup Shift', 'Rekap X/Z & selisih laci'],
+    ],
+  },
+  {
+    k: 'Inventory & HPP',
+    items: [
+      ['Stok Produk Real-time', 'Terpotong otomatis saat jual'],
+      ['Bahan Baku & WIP', 'Stok opname & mutasi bahan'],
+      ['Resep BOM Otomatis', 'HPP terhitung per gram'],
+      ['Kalkulator HPP', 'Analisa margin & menu engineering'],
+      ['PO & Pembelian', 'Invoice supplier & jatuh tempo'],
+      ['Waste Management', 'Catat bahan rusak / terbuang'],
+    ],
+  },
+  {
+    k: 'Finance & Akuntansi',
+    items: [
+      ['Laporan Laba Rugi', 'Otomatis dari transaksi & HPP'],
+      ['Neraca & Arus Kas', 'Pantau kesehatan kas usaha'],
+      ['Beban Operasional', 'Catat sewa, listrik & belanja'],
+      ['Bagan Akun (COA)', 'Standar akuntansi rapi'],
+      ['Jurnal Umum & Buku Besar', 'Debit & kredit seimbang'],
+      ['Export Excel & PDF', 'Siap olah kapan saja'],
+    ],
+  },
+  {
+    k: 'HRIS, Drive & Looker',
+    items: [
+      ['Absensi Kamera Selfie', 'Anti titip absen + PIN kasir'],
+      ['Jadwal & Toleransi Telat', 'Hitung keterlambatan otomatis'],
+      ['Pengaturan Gaji & Lembur', 'Bulanan, harian, atau per jam'],
+      ['Cetak Slip Gaji', 'Rekap absen langsung jadi gaji'],
+      ['Sync Google Drive', 'Backup aman ke Drive sendiri'],
+      ['Dashboard Looker Studio', 'Owner pantau omzet online'],
+    ],
+  },
+];
+
+const TRUSTED_BRANDS = [
+  'Zeger Coffee',
+  'Kedai Kopi Nusantara',
+  'Sangu Coffee',
+  'Bakmi Djawa Mbah',
+  'Boba House ID',
+  'Warung Sambal Kita',
+  'Matcha Bar Studio',
+  'Roti Bakar 88',
+];
+
 export const LiteLanding = () => {
   const timer = useCountdown();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -61,9 +166,33 @@ export const LiteLanding = () => {
   const [phone, setPhone] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const heroRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: heroScroll } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+  const yImg = useTransform(heroScroll, [0, 1], [0, 140]);
+  const yText = useTransform(heroScroll, [0, 1], [0, -60]);
+  const yBlob = useTransform(heroScroll, [0, 1], [0, 220]);
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const rx = useSpring(useTransform(my, [-0.5, 0.5], [8, -8]), { stiffness: 120, damping: 20 });
+  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-10, 10]), { stiffness: 120, damping: 20 });
+
+  const devRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: devScroll } = useScroll({ target: devRef, offset: ['start end', 'center center'] });
+  const rotateX = useTransform(devScroll, [0, 1], [28, 0]);
+  const scale = useTransform(devScroll, [0, 1], [0.82, 1]);
+
+  const [tabIdx, setTabIdx] = useState(0);
+  const [cfIdx, setCfIdx] = useState(0);
+  const n = LITE_PRODUCTS.length;
+
   useEffect(() => {
-    document.title = 'Flow F&B Lite — POS Kasir & ERP Offline Sekali Bayar Rp 199rb';
+    document.title = 'Flow F&B Lite — POS & ERP Offline Sekali Bayar Rp 199rb';
   }, []);
+
+  useEffect(() => {
+    const t = setInterval(() => setCfIdx((x) => (x + 1) % n), 4500);
+    return () => clearInterval(t);
+  }, [n]);
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,263 +233,471 @@ export const LiteLanding = () => {
     window.open(`https://wa.me/6281359180156?text=${waText}`, '_blank');
   };
 
-  const modules = [
-    {
-      icon: ShoppingCart,
-      title: 'POS Kasir Offline Super Cepat',
-      desc: 'Transaksi tetap jalan meski internet mati total. Cetak struk Bluetooth thermal, manajemen meja & QR, kas masuk/keluar, dan tutup shift.',
-    },
-    {
-      icon: Package,
-      title: 'Stok, Bahan Baku & Resep HPP',
-      desc: 'Pantau stok produk, bahan baku, resep BOM otomatis terpotong setiap transaksi, hingga Kalkulator HPP & Menu Engineering.',
-    },
-    {
-      icon: Receipt,
-      title: 'Pembelian (PO) & Invoice',
-      desc: 'Catat Purchase Order ke supplier, invoice pembelian/penjualan, dan jatuh tempo tagihan langsung dari satu aplikasi.',
-    },
-    {
-      icon: Wallet,
-      title: 'Keuangan & Akuntansi Lengkap',
-      desc: 'Laporan Laba Rugi, Neraca, Arus Kas, Beban Operasional, Bagan Akun (COA), Jurnal Umum, hingga Buku Besar.',
-    },
-    {
-      icon: Users,
-      title: 'HRIS, Absensi Kamera & Payroll',
-      desc: 'Karyawan absen selfie + PIN langsung di kasir, hitung keterlambatan otomatis sesuai jadwal, atur gaji, dan cetak slip gaji.',
-    },
-    {
-      icon: Cloud,
-      title: 'Backup Google Drive & Looker Studio',
-      desc: 'Data aman di perangkat & Google Drive Anda sendiri. Owner tetap bisa pantau omzet online lewat Google Sheets & Looker Studio.',
-    },
-  ];
-
-  const valueStack = [
-    { item: 'Aplikasi Kasir POS Offline + Printer Thermal Bluetooth', val: 'Rp 3.500.000' },
-    { item: 'Modul Inventory, Bahan Baku, Resep BOM & Kalkulator HPP', val: 'Rp 3.500.000' },
-    { item: 'Modul Finance & Akuntansi (Laba Rugi, Neraca, Jurnal, PO/Invoice)', val: 'Rp 4.500.000' },
-    { item: 'Modul HRIS (Absensi Foto Selfie, Jadwal, Potongan Telat & Slip Gaji)', val: 'Rp 3.000.000' },
-    { item: 'Auto-Sync Google Drive + Export Excel + Panduan Looker Studio', val: 'Rp 2.000.000' },
-    { item: 'Update Sistem Gratis via Over-The-Air (OTA)', val: 'Rp 1.500.000' },
-  ];
-
   return (
-    <div className="flow-site min-h-screen bg-background text-foreground">
+    <FlowShell>
       {/* Top Scarcity Bar */}
-      <div className="bg-slate-950 text-white py-2.5 px-4 text-center text-xs md:text-sm font-semibold flex flex-wrap items-center justify-center gap-3">
+      <div className="bg-foreground text-background py-2.5 px-4 text-center text-xs md:text-sm font-semibold flex flex-wrap items-center justify-center gap-3">
         <span className="inline-flex items-center gap-1.5 text-amber-300">
           <Clock className="h-4 w-4 animate-pulse" />
-          PROMO HARI INI SAJA — DISKON 86% (SEKALI BAYAR SEUMUR HIDUP)
+          PROMO HARI INI SAJA — DISKON 86% (SEKALI BAYAR SEUMUR HIDUP, TANPA LANGGANAN)
         </span>
-        <span className="inline-flex items-center gap-1.5 font-mono bg-red-600 px-3 py-0.5 rounded-full text-white font-extrabold">
+        <span className="inline-flex items-center gap-1.5 font-mono flow-bg-red px-3 py-0.5 rounded-full text-white font-extrabold">
           {timer.h} : {timer.m} : {timer.s}
         </span>
       </div>
 
-      {/* Navbar */}
-      <header className="sticky top-0 z-40 bg-background/85 backdrop-blur border-b">
-        <div className="max-w-6xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
-          <FlowLogo size="sm" />
-          <div className="flex items-center gap-2 md:gap-3">
-            <a href="/panduan" className="hidden sm:inline-flex text-xs font-semibold flow-muted hover:text-foreground">
-              Panduan
-            </a>
-            <a href="/download" className="hidden sm:inline-flex text-xs font-semibold flow-muted hover:text-foreground">
-              Download APK
-            </a>
-            <a href="/auth">
-              <Button variant="outline" size="sm" className="rounded-xl">
-                Login
-              </Button>
-            </a>
-            <Button size="sm" onClick={() => setCheckoutOpen(true)} className="rounded-xl flow-btn font-bold">
-              Beli Rp 199rb
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      {/* Hero Section */}
-      <section className="relative overflow-hidden flow-bg-red text-white">
-        <div className="max-w-6xl mx-auto px-4 md:px-6 py-14 md:py-20 grid lg:grid-cols-[1.15fr_0.85fr] gap-10 items-center">
-          <div className="space-y-6 relative z-10">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur px-3.5 py-1.5 text-xs font-bold tracking-wider">
-              <Sparkles className="h-3.5 w-3.5" /> BAYAR SEKALI, PAKAI SELAMANYA · TANPA LANGGANAN BULANAN
-            </span>
-            <h1 className="text-3xl sm:text-5xl font-extrabold leading-[1.1] tracking-tight">
-              POS Kasir + ERP + HRIS + Akuntansi Offline untuk Bisnis F&amp;B Anda.
+      {/* Hero Section (Same Pro FlowF&B Motion & Tone) */}
+      <section
+        ref={heroRef}
+        onMouseMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          mx.set((e.clientX - r.left) / r.width - 0.5);
+          my.set((e.clientY - r.top) / r.height - 0.5);
+        }}
+        className="relative overflow-hidden flow-hero-glow pt-20 pb-16"
+      >
+        <motion.div
+          style={{ y: yBlob }}
+          className="absolute -right-40 -top-20 h-[640px] w-[640px] rounded-full flow-bg-red opacity-[0.08] blur-3xl"
+        />
+        <div className="max-w-7xl mx-auto px-5 grid lg:grid-cols-2 gap-10 items-center">
+          <motion.div style={{ y: yText }}>
+            <motion.span
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="inline-flex items-center gap-2 rounded-full flow-soft px-4 py-1.5 text-sm font-semibold flow-red"
+            >
+              <Sparkles className="h-4 w-4" /> Flow F&amp;B Lite · Offline Lifetime Edition
+            </motion.span>
+            <h1 className="mt-6 text-5xl md:text-7xl font-extrabold leading-[0.98] tracking-tight flow-ink">
+              {['POS & ERP F&B.', 'Bayar Sekali.', 'Pakai Selamanya.'].map((l, i) => (
+                <motion.span
+                  key={l}
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 + i * 0.12, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                  className={`block ${i === 2 ? 'flow-red' : ''}`}
+                >
+                  {l}
+                </motion.span>
+              ))}
             </h1>
-            <p className="text-white/90 text-base md:text-lg max-w-xl leading-relaxed">
-              Hemat hingga puluhan juta rupiah biaya langganan aplikasi kasir tiap tahun! Semua data tersimpan aman di HP/Tablet Anda, otomatis backup ke <strong>Google Drive</strong>, dan Owner tetap bisa pantau omzet online via <strong>Google Looker Studio</strong>.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="mt-6 text-lg flow-muted max-w-xl"
+            >
+              Kasir POS, stok, resep HPP, PO &amp; invoice, akuntansi, hingga HRIS absensi kamera &amp; slip gaji — jalan 100% offline di perangkat Anda, auto-backup <strong>Google Drive</strong> &amp; pantau online via <strong>Looker Studio</strong>.
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.65 }}
+              className="mt-8 flex flex-wrap items-center gap-3"
+            >
               <button
                 onClick={() => setCheckoutOpen(true)}
-                className="h-14 px-7 rounded-2xl bg-white text-[#d91724] font-extrabold text-base shadow-2xl hover:bg-slate-50 transition flex items-center gap-2"
+                className="flow-btn rounded-full px-7 py-4 font-bold flex items-center gap-2"
               >
                 Ambil Promo Rp 199.000 <ArrowRight className="h-5 w-5" />
               </button>
-              <div className="text-xs text-white/85">
-                <div className="line-through opacity-75">Harga Normal Rp 1.499.000</div>
-                <div className="font-bold text-amber-300">Langsung dapat APK + Kode Lisensi via Email</div>
-              </div>
+              <Link to="/download" className="flow-btn-ghost rounded-full px-7 py-4 font-bold flex items-center gap-2">
+                <Download className="h-4 w-4" /> Download APK
+              </Link>
+              <Link to="/auth" className="flow-btn-ghost rounded-full px-6 py-4 font-bold flex items-center gap-2">
+                Login App
+              </Link>
+            </motion.div>
+            <div className="mt-6 flex flex-wrap gap-5 text-xs flow-muted">
+              {['Tanpa biaya bulanan', 'Harga normal Rp 1.499.000', 'Langsung kirim kode via Email'].map((t) => (
+                <span key={t} className="flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 text-success" />
+                  {t}
+                </span>
+              ))}
             </div>
+          </motion.div>
 
-            <div className="grid grid-cols-3 gap-3 pt-4 max-w-lg text-xs">
-              <div className="rounded-2xl bg-white/10 border border-white/20 p-3">
-                <div className="font-extrabold text-lg">Rp 0/bln</div>
-                <div className="text-white/80">Tanpa iuran bulanan</div>
-              </div>
-              <div className="rounded-2xl bg-white/10 border border-white/20 p-3">
-                <div className="font-extrabold text-lg">100%</div>
-                <div className="text-white/80">Jalan tanpa internet</div>
-              </div>
-              <div className="rounded-2xl bg-white/10 border border-white/20 p-3">
-                <div className="font-extrabold text-lg">5 Menit</div>
-                <div className="text-white/80">Install &amp; siap jualan</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative flex justify-center lg:justify-end">
+          <motion.div
+            style={{ y: yImg, rotateX: rx, rotateY: ry, transformPerspective: 1200 }}
+            className="relative mx-auto w-full max-w-[540px] aspect-square"
+          >
+            <div className="absolute inset-[8%] rounded-full flow-hero-orb" />
             <img
-              src={heroImg}
-              alt="Flow F&B Lite Owner"
-              className="w-full max-w-sm lg:max-w-md object-contain drop-shadow-2xl"
+              src={heroWoman}
+              alt="Owner F&B menggunakan Flow F&B Lite di tablet"
+              width={1024}
+              height={1536}
+              className="absolute inset-x-[-2%] bottom-[-4%] h-[108%] w-[104%] object-contain object-bottom drop-shadow-2xl"
             />
-          </div>
-        </div>
-      </section>
-
-      {/* Pain Point Comparison */}
-      <section className="py-16 px-4 md:px-6 bg-muted/30">
-        <div className="max-w-5xl mx-auto space-y-8">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <h2 className="text-2xl md:text-4xl font-extrabold flow-ink">Kenapa Harus Pindah ke Flow F&amp;B Lite?</h2>
-            <p className="text-sm flow-muted">
-              Bandingkan biaya aplikasi kasir berlangganan dalam 5 tahun vs bayar sekali seumur hidup.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="rounded-3xl border bg-background p-6 space-y-4">
-              <div className="text-sm font-bold text-destructive uppercase tracking-wider">Aplikasi Kasir Langganan</div>
-              <div className="text-2xl font-extrabold">Rp 300rb – 500rb / bulan</div>
-              <ul className="space-y-2.5 text-sm text-muted-foreground">
-                <li>• 5 Tahun habis <strong>Rp 18 Juta – Rp 30 Juta</strong> (hangus kalau telat bayar)</li>
-                <li>• Internet mati = kasir macet tidak bisa buka menu</li>
-                <li>• Fitur HRIS, HPP, &amp; Akuntansi biasanya kena biaya add-on lagi</li>
-                <li>• Data bisnis Anda bergantung pada server pihak ketiga</li>
-              </ul>
-            </div>
-
-            <div className="rounded-3xl border-2 border-[#e11d2a] bg-background p-6 space-y-4 shadow-xl">
-              <div className="text-sm font-bold text-[#e11d2a] uppercase tracking-wider">Flow F&amp;B Lite (Sekali Bayar)</div>
-              <div className="text-2xl font-extrabold text-emerald-600">Rp 199.000 Sekali Seumur Hidup</div>
-              <ul className="space-y-2.5 text-sm">
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" /> Hemat puluhan juta — tidak ada tagihan bulanan/tahunan</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" /> 100% jalan offline di HP/Tablet Android Anda</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" /> Sudah lengkap: POS, Inventory, HPP, PO/Invoice, Akuntansi, HRIS &amp; Payroll</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" /> Auto-backup Google Drive &amp; pantau online via Looker Studio</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Modules Showcase */}
-      <section className="py-16 px-4 md:px-6">
-        <div className="max-w-6xl mx-auto space-y-10">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <h2 className="text-2xl md:text-4xl font-extrabold flow-ink">Modul Hulu ke Hilir dalam 1 Aplikasi</h2>
-            <p className="text-sm flow-muted">
-              Dirancang khusus untuk usaha F&amp;B, Cafe, Resto, Kedai Kopi, hingga UMKM Retail.
-            </p>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {modules.map((m) => (
-              <div key={m.title} className="flow-card rounded-3xl p-6 space-y-3">
-                <div className="h-12 w-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
-                  <m.icon className="h-6 w-6" />
+            {badges.map(({ icon: I, t, pos, d }) => (
+              <motion.div
+                key={t}
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.8 + d * 0.2, type: 'spring' }}
+                className={`absolute ${pos} flow-glass rounded-2xl px-3 py-2.5 flex items-center gap-2 flow-float`}
+                style={{ animationDelay: `${d}s`, transform: 'translateZ(60px)' }}
+              >
+                <div className="h-8 w-8 rounded-xl flow-bg-red grid place-items-center">
+                  <I className="h-4 w-4" />
                 </div>
-                <h3 className="font-bold text-lg flow-ink">{m.title}</h3>
-                <p className="text-sm flow-muted leading-relaxed">{m.desc}</p>
+                <span className="text-xs font-bold flow-ink whitespace-nowrap">{t}</span>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+
+        <Reveal className="max-w-4xl mx-auto px-5 mt-16">
+          <div className="flow-glass rounded-3xl grid grid-cols-2 md:grid-cols-4 divide-x divide-border/60">
+            {[
+              ['Rp 0/bln', 'Tanpa langganan selamanya'],
+              ['25+', 'Modul POS, ERP & HRIS'],
+              ['100%', 'Jalan offline tanpa internet'],
+              ['Rp 18 Jt+', 'Total manfaat & hemat biaya'],
+            ].map(([a, b]) => (
+              <div key={a} className="p-5 text-center">
+                <div className="text-3xl font-extrabold flow-red">{a}</div>
+                <div className="text-xs flow-muted mt-1">{b}</div>
               </div>
             ))}
           </div>
+        </Reveal>
+      </section>
+
+      {/* Marquee */}
+      <div className="border-y border-border bg-background py-4 overflow-hidden">
+        <div className="flow-marquee gap-10">
+          {[...ticker, ...ticker].map((t, i) => (
+            <span key={i} className="flex items-center gap-2 text-sm font-semibold flow-ink whitespace-nowrap px-5">
+              <span className="h-1.5 w-1.5 rounded-full flow-bg-red" />
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Trusted By Strip ("Dipercaya oleh") */}
+      <section className="max-w-7xl mx-auto px-5 py-14">
+        <Reveal className="text-center">
+          <div className="text-xs font-bold tracking-[0.28em] flow-muted uppercase">
+            DIPERCAYA OLEH RATUSAN OUTLET F&amp;B &amp; UMKM INDONESIA
+          </div>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-4 md:gap-7">
+            {TRUSTED_BRANDS.map((brand) => (
+              <span
+                key={brand}
+                className="rounded-2xl border border-border bg-background px-5 py-2.5 text-sm font-extrabold flow-ink opacity-80 hover:opacity-100 transition shadow-sm"
+              >
+                {brand}
+              </span>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
+      {/* 4 Core Pillars */}
+      <section className="max-w-7xl mx-auto px-5 py-16">
+        <Reveal className="text-center">
+          <div className="text-xs font-bold tracking-[0.3em] flow-red">LENGKAP HULU KE HILIR</div>
+          <h2 className="mt-3 text-4xl md:text-5xl font-extrabold flow-ink">
+            Semua fitur ERP mahal. <span className="flow-red">Tanpa biaya bulanan.</span>
+          </h2>
+        </Reveal>
+        <div className="mt-14 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {[
+            { i: Store, t: 'POS Kasir Offline', d: 'Transaksi cepat, meja QR, struk Bluetooth, & laporan shift.' },
+            { i: Calculator, t: 'Inventory & HPP', d: 'Stok bahan baku, resep BOM, kalkulator HPP & PO supplier.' },
+            { i: Wallet, t: 'Finance & HRIS', d: 'Laba rugi, jurnal akuntansi, absensi kamera & slip gaji.' },
+            { i: Cloud, t: 'Drive & Looker', d: 'Auto-backup Google Drive & pantau omzet online gratis.' },
+          ].map(({ i: I, t, d }, k) => (
+            <Reveal key={t} delay={k * 0.08}>
+              <motion.div
+                whileHover={{ y: -8, rotateX: 6, rotateY: -6 }}
+                style={{ transformPerspective: 900 }}
+                className="flow-card rounded-3xl p-7 h-full"
+              >
+                <div className="h-14 w-14 rounded-2xl flow-bg-red grid place-items-center">
+                  <I className="h-6 w-6" />
+                </div>
+                <div className="mt-6 text-xl font-extrabold flow-ink">{t}</div>
+                <p className="mt-2 text-sm flow-muted">{d}</p>
+              </motion.div>
+            </Reveal>
+          ))}
         </div>
       </section>
 
-      {/* Value Stack + Scarcity Pricing */}
-      <section className="py-16 px-4 md:px-6 bg-slate-950 text-white">
-        <div className="max-w-3xl mx-auto space-y-8">
-          <div className="text-center space-y-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600/20 border border-red-500/40 text-red-300 px-3 py-1 text-xs font-bold">
-              PENAWARAN SPESIAL HARI INI
+      {/* 3D Device Showcase */}
+      <section ref={devRef} className="relative py-24 overflow-hidden flow-gray">
+        <Reveal className="text-center max-w-3xl mx-auto px-5">
+          <div className="text-xs font-bold tracking-[0.3em] flow-red">SATU PERANGKAT, KENDALI PENUH</div>
+          <h2 className="mt-3 text-4xl md:text-5xl font-extrabold flow-ink">
+            Kasir, Back Office &amp; Dashboard Owner — <span className="flow-red">selalu sinkron.</span>
+          </h2>
+        </Reveal>
+        <div className="relative max-w-6xl mx-auto px-5 mt-14 pb-8" style={{ perspective: 1600 }}>
+          <div className="absolute inset-x-[9%] bottom-2 h-20 rounded-[50%] bg-primary/10 blur-2xl" />
+          <motion.img
+            style={{ rotateX, scale }}
+            src={ecosystemDevices.url}
+            alt="Flow F&B Lite di Laptop, Tablet, dan HP"
+            loading="lazy"
+            className="origin-bottom relative z-10 w-full h-auto object-contain"
+          />
+        </div>
+      </section>
+
+      {/* 3D Coverflow Carousel */}
+      <section className="py-24 overflow-hidden">
+        <Reveal className="max-w-7xl mx-auto px-5">
+          <div className="text-xs font-bold tracking-[0.3em] flow-red">SEMUA MODUL OFFLINE</div>
+          <h2 className="mt-3 text-4xl md:text-5xl font-extrabold flow-ink max-w-2xl">
+            Dari pesanan pertama sampai <span className="flow-red">laporan laba rugi &amp; slip gaji.</span>
+          </h2>
+        </Reveal>
+        <div className="relative h-[460px] mt-14" style={{ perspective: 1400 }}>
+          {LITE_PRODUCTS.map((p, k) => {
+            let off = k - cfIdx;
+            if (off > n / 2) off -= n;
+            if (off < -n / 2) off += n;
+            const abs = Math.abs(off);
+            const I = p.icon;
+            return (
+              <motion.div
+                key={p.slug}
+                onClick={() => setCfIdx(k)}
+                animate={{
+                  x: `${off * 62}%`,
+                  rotateY: off * -28,
+                  scale: 1 - abs * 0.12,
+                  opacity: abs > 2 ? 0 : 1 - abs * 0.3,
+                  zIndex: 10 - abs,
+                }}
+                transition={{ type: 'spring', stiffness: 90, damping: 20 }}
+                className="absolute left-1/2 top-0 -ml-[min(44vw,330px)] w-[min(88vw,660px)] cursor-pointer"
+                style={{ transformStyle: 'preserve-3d' }}
+              >
+                <div className="flow-card rounded-[28px] overflow-hidden grid md:grid-cols-2 h-[420px]">
+                  <div className="relative overflow-hidden">
+                    <div className="absolute left-6 top-6 z-10 flex items-center gap-3 rounded-2xl bg-background/85 px-3 py-2 backdrop-blur-xl shadow-lg">
+                      <I className="h-5 w-5 flow-red" />
+                      <span className="text-sm font-extrabold flow-ink">{p.title}</span>
+                    </div>
+                    <motion.div whileHover={{ scale: 1.04 }} transition={{ duration: 0.5 }} className="absolute inset-0 overflow-hidden">
+                      <img
+                        src={FEATURE_IMAGES[p.slug] || featPos}
+                        alt={p.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
+                    </motion.div>
+                  </div>
+                  <div className="p-7 flex flex-col">
+                    <div className="h-11 w-11 rounded-xl flow-soft grid place-items-center">
+                      <I className="h-5 w-5 flow-red" />
+                    </div>
+                    <div className="mt-4 text-xl font-extrabold flow-ink">{p.headline}</div>
+                    <p className="mt-2 text-sm flow-muted">{p.desc}</p>
+                    <ul className="mt-4 space-y-1.5 text-sm flow-ink">
+                      {p.bullets.slice(0, 3).map((b) => (
+                        <li key={b} className="flex gap-2">
+                          <Check className="h-4 w-4 flow-red mt-0.5 shrink-0" />
+                          {b}
+                        </li>
+                      ))}
+                    </ul>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setCheckoutOpen(true);
+                      }}
+                      className="mt-auto text-sm font-bold flow-red flex items-center gap-1"
+                    >
+                      Dapatkan Sekarang <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+        <div className="flex items-center justify-center gap-4 mt-6">
+          <button
+            onClick={() => setCfIdx((cfIdx - 1 + n) % n)}
+            className="flow-btn-ghost h-11 w-11 rounded-full grid place-items-center"
+            aria-label="Sebelumnya"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <div className="flex gap-1.5">
+            {LITE_PRODUCTS.map((_, k) => (
+              <span key={k} className={`h-1.5 rounded-full transition-all ${k === cfIdx ? 'w-8 flow-bg-red' : 'w-1.5 bg-border'}`} />
+            ))}
+          </div>
+          <button
+            onClick={() => setCfIdx((cfIdx + 1) % n)}
+            className="flow-btn-ghost h-11 w-11 rounded-full grid place-items-center"
+            aria-label="Berikutnya"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </div>
+      </section>
+
+      {/* Interactive Feature Tabs */}
+      <section className="max-w-7xl mx-auto px-5 pb-24">
+        <div className="flex flex-wrap gap-2 justify-center">
+          {TABS.map((x, k) => (
+            <button
+              key={x.k}
+              onClick={() => setTabIdx(k)}
+              className={`rounded-full px-5 py-2.5 text-sm font-bold transition ${k === tabIdx ? 'flow-btn' : 'flow-btn-ghost'}`}
+            >
+              {x.k}
+            </button>
+          ))}
+        </div>
+        <motion.div
+          key={tabIdx}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-4"
+        >
+          {TABS[tabIdx].items.map(([a, b], k) => (
+            <motion.div
+              key={a}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: k * 0.05 }}
+              whileHover={{ y: -4 }}
+              className="flow-card rounded-2xl p-5 flex items-center gap-4"
+            >
+              <div className="h-11 w-11 rounded-xl flow-soft grid place-items-center">
+                <Check className="h-5 w-5 flow-red" />
+              </div>
+              <div>
+                <div className="font-bold flow-ink">{a}</div>
+                <div className="text-sm flow-muted">{b}</div>
+              </div>
+            </motion.div>
+          ))}
+        </motion.div>
+      </section>
+
+      {/* Industries */}
+      <section className="max-w-7xl mx-auto px-5 pb-24">
+        <Reveal className="text-center">
+          <div className="text-xs font-bold tracking-[0.3em] flow-red">SOLUSI INDUSTRI</div>
+          <h2 className="mt-3 text-4xl md:text-5xl font-extrabold flow-ink">
+            Cocok untuk bisnis F&amp;B <span className="flow-red">apa pun.</span>
+          </h2>
+        </Reveal>
+        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {SOLUTIONS.map(({ slug, icon: I, title, short }, k) => (
+            <Reveal key={slug} delay={k * 0.05}>
+              <div className="flow-card rounded-2xl p-6 flex gap-4 hover:-translate-y-1 transition-transform group">
+                <div className="h-12 w-12 shrink-0 rounded-xl flow-bg-red grid place-items-center group-hover:scale-110 transition-transform">
+                  <I className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="font-extrabold flow-ink">{title}</div>
+                  <div className="text-sm flow-muted">{short}</div>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* Comparison Table */}
+      <section className="max-w-4xl mx-auto px-5 pb-24">
+        <Reveal className="text-center">
+          <h2 className="text-4xl md:text-5xl font-extrabold flow-ink">
+            Kenapa <span className="flow-red">Flow F&amp;B Lite?</span>
+          </h2>
+          <p className="mt-3 flow-muted">Dibanding POS berlangganan bulanan.</p>
+        </Reveal>
+        <Reveal className="mt-10 flow-card rounded-3xl overflow-hidden">
+          <div className="grid grid-cols-[1fr_130px_130px] px-6 py-4 text-sm font-bold flow-gray">
+            <span className="flow-ink">Fitur &amp; Keunggulan</span>
+            <span className="text-center flow-red">Flow F&amp;B Lite</span>
+            <span className="text-center flow-muted">POS Langganan</span>
+          </div>
+          {[
+            'Bayar 1x Seumur Hidup (Tanpa Iuran Bulanan)',
+            'Jalan 100% Offline Tanpa Internet',
+            'Resep BOM & Kalkulator HPP Otomatis',
+            'HRIS Absensi Kamera Selfie & Slip Gaji',
+            'Laba Rugi, Neraca & Jurnal Akuntansi',
+            'Auto-Backup Google Drive + Looker Studio',
+          ].map((r) => (
+            <div key={r} className="grid grid-cols-[1fr_130px_130px] px-6 py-3.5 border-t border-border text-sm items-center">
+              <span className="flow-ink">{r}</span>
+              <Check className="h-5 w-5 mx-auto text-success" />
+              <X className="h-5 w-5 mx-auto flow-muted opacity-40" />
+            </div>
+          ))}
+        </Reveal>
+      </section>
+
+      {/* Value Stack + Countdown Pricing Box */}
+      <section className="max-w-5xl mx-auto px-5 pb-24">
+        <div className="flow-dark-lux rounded-[36px] p-8 md:p-14 space-y-8">
+          <div className="text-center space-y-3">
+            <span className="inline-flex items-center gap-2 rounded-full bg-background/10 px-4 py-1.5 text-xs font-bold text-amber-300">
+              <Clock className="h-4 w-4" /> PROMO HARI INI BERAKHIR DALAM {timer.h} : {timer.m} : {timer.s}
             </span>
-            <h2 className="text-2xl md:text-4xl font-extrabold">Total Manfaat Senilai Rp 18.000.000+</h2>
-            <p className="text-sm text-slate-400">
-              Jika Anda membangun sistem ERP + POS + HRIS + Akuntansi seperti ini dari nol, biayanya puluhan hingga ratusan juta rupiah.
+            <h2 className="text-3xl md:text-5xl font-extrabold">
+              Total Manfaat Senilai <span className="flow-red">Rp 18.000.000+</span>
+            </h2>
+            <p className="text-background/70 max-w-xl mx-auto text-sm">
+              Hemat hingga ratusan juta rupiah biaya pengembangan sistem &amp; langganan SaaS selama bertahun-tahun.
             </p>
           </div>
 
-          <div className="rounded-3xl bg-white/5 border border-white/10 p-6 md:p-8 space-y-4">
-            <div className="space-y-3">
-              {valueStack.map((v) => (
-                <div key={v.item} className="flex items-center justify-between gap-4 border-b border-white/10 pb-3 text-sm">
-                  <span className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                    {v.item}
-                  </span>
-                  <span className="font-mono text-slate-400 shrink-0">{v.val}</span>
-                </div>
-              ))}
-            </div>
+          <div className="rounded-3xl bg-background/5 border border-background/10 p-6 space-y-3 text-sm">
+            {[
+              ['Aplikasi Kasir POS Offline + Printer Thermal Bluetooth', 'Rp 3.500.000'],
+              ['Inventory, Bahan Baku, Resep BOM & Kalkulator HPP', 'Rp 3.500.000'],
+              ['Finance & Akuntansi (Laba Rugi, Neraca, Jurnal, PO/Invoice)', 'Rp 4.500.000'],
+              ['HRIS Lengkap (Absen Foto Selfie, Jadwal, Potongan Telat & Slip Gaji)', 'Rp 3.000.000'],
+              ['Auto-Sync Google Drive + Export Excel + Dashboard Looker Studio', 'Rp 2.000.000'],
+              ['Update Sistem Gratis Over-The-Air (OTA)', 'Rp 1.500.000'],
+            ].map(([label, val]) => (
+              <div key={label} className="flex items-center justify-between gap-4 border-b border-background/10 pb-2.5">
+                <span className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-success shrink-0" />
+                  {label}
+                </span>
+                <span className="font-mono text-background/60 shrink-0">{val}</span>
+              </div>
+            ))}
 
-            <div className="pt-4 text-center space-y-4">
-              <div className="text-sm text-slate-400">
-                Total Nilai: <span className="line-through">Rp 18.000.000</span> · Harga Normal: <span className="line-through">Rp 1.499.000</span>
+            <div className="pt-5 text-center space-y-4">
+              <div className="text-sm text-background/60">
+                Harga Normal: <span className="line-through">Rp 1.499.000</span>
               </div>
-              <div className="text-4xl md:text-5xl font-black text-emerald-400">
-                Rp 199.000
-              </div>
-              <div className="text-xs text-amber-300 font-semibold flex items-center justify-center gap-2">
-                <Clock className="h-4 w-4" />
-                Berakhir dalam {timer.h} jam {timer.m} menit {timer.s} detik — Harga akan naik kembali!
-              </div>
-
+              <div className="text-5xl font-black text-emerald-400">Rp 199.000</div>
+              <p className="text-xs text-amber-300 font-semibold">
+                Sekali Bayar Seumur Hidup · Langsung Dapat APK + Kode Lisensi via Email
+              </p>
               <button
                 onClick={() => setCheckoutOpen(true)}
-                className="w-full h-14 rounded-2xl bg-gradient-to-r from-[#e11d2a] to-[#c8101c] hover:opacity-95 text-white font-extrabold text-lg shadow-2xl flex items-center justify-center gap-2 transition"
+                className="flow-btn w-full max-w-md mx-auto h-14 rounded-full font-extrabold text-base flex items-center justify-center gap-2"
               >
-                Beli Sekarang — Langsung Kirim ke Email <ArrowRight className="h-5 w-5" />
+                Beli Sekarang — Rp 199.000 <ArrowRight className="h-5 w-5" />
               </button>
-
-              <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-slate-400 pt-1">
-                <span className="flex items-center gap-1"><ShieldCheck className="h-4 w-4 text-emerald-400" /> Pembayaran QRIS / VA Resmi DOKU</span>
-                <span className="flex items-center gap-1"><Lock className="h-4 w-4 text-emerald-400" /> 1 Lisensi Permanen per Perangkat</span>
+              <div className="flex flex-wrap justify-center gap-4 text-xs text-background/60">
+                <span className="flex items-center gap-1"><ShieldCheck className="h-4 w-4 text-success" /> QRIS / VA Resmi DOKU</span>
+                <span className="flex items-center gap-1"><Lock className="h-4 w-4 text-success" /> 1 Lisensi Permanen per Perangkat</span>
+                <Link to="/panduan" className="flex items-center gap-1 hover:underline"><BookOpen className="h-4 w-4" /> Panduan</Link>
               </div>
             </div>
           </div>
         </div>
       </section>
-
-      {/* Footer */}
-      <footer className="py-8 px-4 border-t text-center text-xs flow-muted space-y-2">
-        <div className="flex flex-wrap justify-center gap-4">
-          <a href="/download" className="hover:underline flex items-center gap-1"><Download className="h-3.5 w-3.5" /> Download APK</a>
-          <a href="/panduan" className="hover:underline flex items-center gap-1"><BookOpen className="h-3.5 w-3.5" /> Panduan Penggunaan</a>
-          <a href="/auth" className="hover:underline flex items-center gap-1"><Store className="h-3.5 w-3.5" /> Login Aplikasi</a>
-          <a href="https://wa.me/6281359180156" target="_blank" rel="noreferrer" className="hover:underline flex items-center gap-1">
-            <MessageCircle className="h-3.5 w-3.5 text-emerald-600" /> WA: 0813-5918-0156
-          </a>
-        </div>
-        <div>© {new Date().getFullYear()} FlowF&amp;B Lite by Flowstack · Zeger.indonesia@gmail.com</div>
-      </footer>
 
       {/* Checkout Modal */}
       <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
@@ -401,9 +738,8 @@ export const LiteLanding = () => {
           </form>
         </DialogContent>
       </Dialog>
-    </div>
+    </FlowShell>
   );
 };
 
 export default LiteLanding;
-
