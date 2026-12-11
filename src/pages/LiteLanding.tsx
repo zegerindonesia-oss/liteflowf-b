@@ -30,9 +30,12 @@ import {
 import { FlowFooter, Reveal } from '@/components/flow/FlowChrome';
 import { FlowLogo } from '@/components/flow/FlowLogo';
 import { MacBook, IPad } from '@/components/flow/Devices';
-import { DashboardScreen, POSScreen } from '@/components/flow/Screens';
+import { POSScreen } from '@/components/flow/Screens';
 import { PRODUCTS, SOLUTIONS } from '@/lib/flow-content';
 import heroWoman from '@/assets/flow/hero-businesswoman-user.png';
+import demoDash from '@/assets/flow/demo-dashboard.jpg';
+import demoCrm from '@/assets/flow/demo-crm.jpg';
+import demoInvoice from '@/assets/flow/demo-invoice.jpg';
 import featPos from '@/assets/flow/feat-pos-kasir.jpg';
 import featBom from '@/assets/flow/feat-bahan-resep.jpg';
 import featLoyalty from '@/assets/flow/feat-loyalty-crm.jpg';
@@ -94,6 +97,12 @@ const ticker = [
 
 const LITE_SLUGS = ['pos-kasir', 'back-office', 'bahan-resep', 'invoice', 'laporan-keuangan', 'loyalty-crm'];
 const LITE_PRODUCTS = PRODUCTS.filter((p) => LITE_SLUGS.includes(p.slug));
+const LITE_SOLUTIONS = SOLUTIONS.filter((s) => !s.slug.includes('mobile') && !s.title.toLowerCase().includes('rider'));
+const DASH_SCREENS = [
+  { label: 'Sales Report', img: demoDash },
+  { label: 'CRM & Marketing', img: demoCrm },
+  { label: 'PO & Invoice', img: demoInvoice },
+];
 
 const FEATURE_IMAGES: Record<string, string> = {
   'pos-kasir': featPos,
@@ -232,7 +241,13 @@ export const LiteLanding = () => {
 
   const [tabIdx, setTabIdx] = useState(0);
   const [cfIdx, setCfIdx] = useState(0);
+  const [dashIdx, setDashIdx] = useState(0);
   const n = LITE_PRODUCTS.length;
+
+  useEffect(() => {
+    const t = setInterval(() => setDashIdx((d) => (d + 1) % DASH_SCREENS.length), 3500);
+    return () => clearInterval(t);
+  }, []);
 
   useEffect(() => {
     document.title = 'Flow F&B Lite — POS & ERP Offline Sekali Bayar Rp 199rb';
@@ -372,10 +387,10 @@ export const LiteLanding = () => {
               Masuk
             </Link>
             <button
-              onClick={() => setCheckoutOpen(true)}
+              onClick={() => scrollTo('harga')}
               className="flow-btn rounded-full px-5 py-2.5 text-sm font-bold flex items-center gap-1.5"
             >
-              Beli Rp 199rb <ArrowRight className="h-4 w-4" />
+              Beli Sekarang <ArrowRight className="h-4 w-4" />
             </button>
             <button className="lg:hidden p-2" onClick={() => setMobileNav(!mobileNav)} aria-label="Menu">
               {mobileNav ? <X /> : <Menu />}
@@ -462,7 +477,7 @@ export const LiteLanding = () => {
                   onClick={() => setCheckoutOpen(true)}
                   className="flow-btn rounded-full px-7 py-4 font-bold flex items-center gap-2"
                 >
-                  Ambil Promo Rp 199.000 <ArrowRight className="h-5 w-5" />
+                  Ambil Promo Sekarang <ArrowRight className="h-5 w-5" />
                 </button>
                 <button
                   onClick={() => scrollTo('demo-video')}
@@ -470,9 +485,6 @@ export const LiteLanding = () => {
                 >
                   <Play className="h-4 w-4" /> Lihat Demo
                 </button>
-                <Link to="/download" className="flow-btn-ghost rounded-full px-6 py-4 font-bold flex items-center gap-2">
-                  <Download className="h-4 w-4" /> Download APK
-                </Link>
               </motion.div>
               <div className="mt-6 flex flex-wrap gap-5 text-xs flow-muted">
                 {['Tanpa biaya bulanan', 'Harga normal Rp 1.499.000', 'Langsung kirim kode via Email'].map((t) => (
@@ -594,21 +606,39 @@ export const LiteLanding = () => {
           </div>
         </section>
 
-        {/* 3D Device Showcase (MacBook + iPad Live Components — Zero Broken Images!) */}
+        {/* 3D Device Showcase (Real Dashboard Screenshots inside MacBook + iPad POS) */}
         <section ref={devRef} className="relative py-24 overflow-hidden flow-gray">
           <Reveal className="text-center max-w-3xl mx-auto px-5">
             <div className="text-xs font-bold tracking-[0.3em] flow-red">SATU PERANGKAT, KENDALI PENUH</div>
             <h2 className="mt-3 text-4xl md:text-5xl font-extrabold flow-ink">
               Kasir, Back Office &amp; Dashboard Owner — <span className="flow-red">selalu sinkron.</span>
             </h2>
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+              {DASH_SCREENS.map((s, idx) => (
+                <button
+                  key={s.label}
+                  type="button"
+                  onClick={() => setDashIdx(idx)}
+                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                    dashIdx === idx ? 'flow-btn' : 'flow-btn-ghost'
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
           </Reveal>
           <motion.div
             style={{ rotateX, scale, transformPerspective: 1600 }}
-            className="relative max-w-6xl mx-auto px-5 mt-14 grid lg:grid-cols-[1.25fr_0.95fr] gap-8 items-end"
+            className="relative max-w-6xl mx-auto px-5 mt-10 grid lg:grid-cols-[1.3fr_0.9fr] gap-8 items-end"
           >
             <div className="w-full">
               <MacBook>
-                <DashboardScreen />
+                <img
+                  src={DASH_SCREENS[dashIdx].img}
+                  alt={DASH_SCREENS[dashIdx].label}
+                  className="h-full w-full object-cover object-top"
+                />
               </MacBook>
             </div>
             <div className="w-full max-w-md mx-auto">
@@ -818,7 +848,7 @@ export const LiteLanding = () => {
             </h2>
           </Reveal>
           <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {SOLUTIONS.map(({ slug, icon: I, title, short }, k) => (
+            {LITE_SOLUTIONS.map(({ slug, icon: I, title, short }, k) => (
               <Reveal key={slug} delay={k * 0.05}>
                 <div className="flow-card rounded-2xl p-6 flex gap-4 hover:-translate-y-1 transition-transform group">
                   <div className="h-12 w-12 shrink-0 rounded-xl flow-bg-red grid place-items-center group-hover:scale-110 transition-transform">
