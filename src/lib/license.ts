@@ -4,7 +4,7 @@ const DEVICE_ID_KEY = 'zeger_device_id_v1';
 const LICENSE_KEY = 'zeger_license_code_v1';
 const LICENSE_API_URL =
   import.meta.env.VITE_LICENSE_API_URL ||
-  'https://kfdnckvfcrxsarnjiihs.supabase.co/functions/v1/activate-lite-license';
+  'https://kfdnckvfcrxsarnjirhs.supabase.co/functions/v1/activate-lite-license';
 
 // ECDSA P-256 Public Key (Verify-Only — safe to embed in APK, cannot forge keys)
 const PUBLIC_JWK: JsonWebKey = {

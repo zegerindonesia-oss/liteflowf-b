@@ -49,7 +49,7 @@ import { toast } from 'sonner';
 
 const CHECKOUT_API_URL =
   import.meta.env.VITE_CHECKOUT_API_URL ||
-  'https://kfdnckvfcrxsarnjiihs.supabase.co/functions/v1/doku-create-checkout';
+  'https://kfdnckvfcrxsarnjirhs.supabase.co/functions/v1/doku-create-checkout';
 
 function useCountdown() {
   const [secs, setSecs] = useState(() => {
