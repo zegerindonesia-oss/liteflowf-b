@@ -178,7 +178,7 @@ export const LicenseGate = ({ children }: { children: ReactNode }) => {
                       id="license-code"
                       value={codeInput}
                       onChange={(e) => setCodeInput(e.target.value)}
-                      placeholder="Tempel kode lisensi (ZGR1....)"
+                      placeholder="Masukkan Kode Lisensi dari Email (misal: FLW9K2M4X8)"
                       className="h-12 rounded-2xl pl-11 bg-muted/40 border-border focus-visible:ring-primary font-mono text-xs"
                       required
                     />

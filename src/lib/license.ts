@@ -2,6 +2,7 @@ import { localDB } from './local-db/storage';
 
 const DEVICE_ID_KEY = 'zeger_device_id_v1';
 const LICENSE_KEY = 'zeger_license_code_v1';
+const LICENSE_API_URL = import.meta.env.VITE_LICENSE_API_URL || '';
 
 // ECDSA P-256 Public Key (Verify-Only — safe to embed in APK, cannot forge keys)
 const PUBLIC_JWK: JsonWebKey = {
@@ -147,12 +148,62 @@ export async function getStoredLicenseStatus(): Promise<LicenseStatus> {
 }
 
 export async function saveAndActivateLicense(code: string): Promise<LicenseStatus> {
-  const status = await verifyLicenseCode(code);
-  if (status.valid) {
-    localStorage.setItem(LICENSE_KEY, code.trim());
-    await localDB.setMeta(LICENSE_KEY, code.trim());
+  const clean = code.trim();
+  const deviceId = await getDeviceId();
+
+  // Mode 1: Offline signed certificate (ZGR1....)
+  if (clean.startsWith('ZGR1.')) {
+    const status = await verifyLicenseCode(clean, deviceId);
+    if (status.valid) {
+      localStorage.setItem(LICENSE_KEY, clean);
+      await localDB.setMeta(LICENSE_KEY, clean);
+    }
+    return status;
   }
-  return status;
+
+  // Mode 2: Short Serial Key from DOKU / Email (e.g. FLW9K2M4X8) -> 1x online activation
+  if (!LICENSE_API_URL) {
+    return {
+      valid: false,
+      deviceId,
+      reason: 'Server aktivasi serial key belum dikonfigurasi (VITE_LICENSE_API_URL).',
+    };
+  }
+  if (!navigator.onLine) {
+    return {
+      valid: false,
+      deviceId,
+      reason: 'Aktivasi pertama dengan Serial Key membutuhkan koneksi internet (hanya 1x saja).',
+    };
+  }
+
+  try {
+    const res = await fetch(LICENSE_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ serial_key: clean.toUpperCase(), device_id: deviceId }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.certificate) {
+      return {
+        valid: false,
+        deviceId,
+        reason: data?.error || 'Serial Key tidak valid atau sudah digunakan di perangkat lain.',
+      };
+    }
+    const status = await verifyLicenseCode(data.certificate, deviceId);
+    if (status.valid) {
+      localStorage.setItem(LICENSE_KEY, data.certificate);
+      await localDB.setMeta(LICENSE_KEY, data.certificate);
+    }
+    return status;
+  } catch {
+    return {
+      valid: false,
+      deviceId,
+      reason: 'Gagal menghubungi server aktivasi. Periksa koneksi internet Anda.',
+    };
+  }
 }
 
 export async function clearStoredLicense(): Promise<void> {

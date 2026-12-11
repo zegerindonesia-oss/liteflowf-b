@@ -17,6 +17,7 @@ import { initOtaReady } from "@/lib/ota-update";
 import AppUpdatePage from "./pages/settings/AppUpdatePage";
 import POSAttendancePage from "./pages/pos/POSAttendancePage";
 import HRISManagement from "./pages/hris/HRISManagement";
+import { LiteDownloadPage, LiteGuidePage } from "./pages/LitePublicPages";
 
 initGoogleDriveAutoSync();
 initOtaReady();
@@ -107,7 +108,12 @@ import { TABLE_MANAGEMENT_ROLES } from '@/lib/table-management';
 
 const queryClient = new QueryClient();
 
-const App = () => (
+const App = () => {
+  const path = window.location.pathname;
+  if (path === '/download') return <LiteDownloadPage />;
+  if (path === '/panduan') return <LiteGuidePage />;
+
+  return (
   <QueryClientProvider client={queryClient}>
     <NativeSplash />
     <LicenseGate>
@@ -693,6 +699,7 @@ const App = () => (
       </AuthProvider>
     </LicenseGate>
   </QueryClientProvider>
-);
+  );
+};
 
 export default App;
