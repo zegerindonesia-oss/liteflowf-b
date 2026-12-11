@@ -18,6 +18,7 @@ import AppUpdatePage from "./pages/settings/AppUpdatePage";
 import POSAttendancePage from "./pages/pos/POSAttendancePage";
 import HRISManagement from "./pages/hris/HRISManagement";
 import { LiteDownloadPage, LiteGuidePage } from "./pages/LitePublicPages";
+import LiteLanding from "./pages/LiteLanding";
 
 initGoogleDriveAutoSync();
 initOtaReady();
@@ -112,6 +113,7 @@ const App = () => {
   const path = window.location.pathname;
   if (path === '/download') return <LiteDownloadPage />;
   if (path === '/panduan') return <LiteGuidePage />;
+  if (path === '/landing') return <LiteLanding />;
 
   return (
   <QueryClientProvider client={queryClient}>
