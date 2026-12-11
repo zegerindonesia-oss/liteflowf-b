@@ -254,6 +254,13 @@ export const LiteLanding = () => {
 
   useEffect(() => {
     document.title = 'Flow F&B Lite — POS & ERP Offline Sekali Bayar Rp 199rb';
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('payment') === 'done') {
+      toast.success('Terima kasih! Jika pembayaran sudah lunas, Kode Lisensi & Link Download APK otomatis dikirim ke email Anda (cek Inbox/Spam).', {
+        duration: 8000,
+      });
+      window.history.replaceState({}, '', '/landing');
+    }
     const onScroll = () => setScrolled(window.scrollY > 10);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
