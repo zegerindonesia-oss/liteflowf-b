@@ -16,7 +16,7 @@ import {
 export const LiteDownloadPage = () => {
   const apkUrl =
     import.meta.env.VITE_APK_DOWNLOAD_URL ||
-    'https://github.com/zegerindonesia-oss/liteflowf-b/releases/latest/download/FlowFnBLite-v1.0.3.apk';
+    'https://github.com/zegerindonesia-oss/liteflowf-b/releases/latest/download/FlowFnBLite-v1.0.4.apk';
 
   return (
     <div className="flow-site min-h-screen flow-hero-glow flex flex-col justify-between p-6">
@@ -38,7 +38,7 @@ export const LiteDownloadPage = () => {
 
           <a href={apkUrl} download className="block">
             <button className="flow-btn w-full h-12 rounded-2xl font-bold flex items-center justify-center gap-2">
-              <Download className="h-5 w-5" /> Download APK Android (v1.0.3)
+              <Download className="h-5 w-5" /> Download APK Android (v1.0.4)
             </button>
           </a>
 
