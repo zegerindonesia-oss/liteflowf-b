@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -132,9 +133,13 @@ export const LicenseGate = ({ children }: { children: ReactNode }) => {
             <div className="hidden lg:block mb-8">
               <FlowLogo size="md" />
             </div>
-            <h2 className="text-3xl font-extrabold flow-ink">Aktivasi Lisensi Perangkat</h2>
+            <h2 className="text-3xl font-extrabold flow-ink">
+              {Capacitor.isNativePlatform() ? 'Aktivasi Lisensi Perangkat' : 'Masuk Backoffice Web Owner'}
+            </h2>
             <p className="flow-muted mt-2">
-              1 Perangkat = 1 Lisensi Permanen. Kirimkan Device ID di bawah untuk mendapatkan kode aktivasi.
+              {Capacitor.isNativePlatform()
+                ? '1 Perangkat = 1 Lisensi Permanen. Masukkan Kode Lisensi 10 karakter dari email Anda.'
+                : 'Mode Hybrid Cloud: masukkan Kode Lisensi yang sama dengan APK Kasir Anda untuk memantau laporan & menarik data dari Google Drive.'}
             </p>
 
             <div className="flow-card rounded-[28px] p-6 sm:p-7 mt-7 space-y-5">

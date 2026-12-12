@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { localDB } from './local-db/storage';
 
 const DEVICE_ID_KEY = 'zeger_device_id_v1';
@@ -180,10 +181,11 @@ export async function saveAndActivateLicense(code: string): Promise<LicenseStatu
   }
 
   try {
+    const mode = Capacitor.isNativePlatform() ? 'device' : 'owner_web';
     const res = await fetch(LICENSE_API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ serial_key: clean.toUpperCase(), device_id: deviceId }),
+      body: JSON.stringify({ serial_key: clean.toUpperCase(), device_id: deviceId, mode }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data?.certificate) {

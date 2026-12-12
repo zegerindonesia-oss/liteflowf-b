@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { NotificationSystem } from "@/components/notifications/NotificationSystem";
+import { HybridSyncButton } from "@/components/pos/HybridSyncButton";
 import { UserRole, Profile, Branch } from "@/lib/types";
 
 interface ModernHeaderProps {
@@ -94,6 +95,9 @@ export const ModernHeader = ({ profile, branch, onMenuClick }: ModernHeaderProps
               className="pl-10 w-64"
             />
           </div>
+
+          {/* Hybrid Google Drive Sync */}
+          <HybridSyncButton />
 
           {/* Notifications */}
           <NotificationSystem />
