@@ -15,7 +15,7 @@ const POSCashierPage = () => {
   const [tab, setTab] = useState<Tab>((new URLSearchParams(window.location.search).get('tab') as Tab) || 'kas');
   const tabs = [
     { id: 'kas' as Tab, label: 'Kas Masuk / Keluar', icon: Wallet },
-    { id: 'shift' as Tab, label: 'Laporan X & Tutup Shift', icon: FileBarChart },
+    { id: 'shift' as Tab, label: 'Laporan Shift', icon: FileBarChart },
   ];
   return (
     <POSPageShell title="Pengaturan Kasir">

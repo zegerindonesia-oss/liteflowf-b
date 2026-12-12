@@ -83,7 +83,7 @@ const POSSettings = () => {
     { id: 'cetakan', label: 'Pengaturan Cetakan', icon: FileText },
     { id: 'sync', label: 'Sinkronkan Data', icon: RefreshCw },
     { id: 'kas', label: 'Kas Masuk / Keluar', icon: Wallet },
-    { id: 'shift', label: 'Laporan & Tutup Shift', icon: FileBarChart },
+    { id: 'shift', label: 'Laporan Shift', icon: FileBarChart },
     { id: 'lainnya', label: 'Pengaturan Lainnya', icon: SlidersHorizontal },
     { id: 'bahasa', label: 'Bahasa', icon: Globe },
     { id: 'log', label: 'Log', icon: ScrollText },
@@ -107,14 +107,14 @@ const POSSettings = () => {
   );
 
   return (
-    <div className="min-h-[100dvh] pos-canvas pos-touch p-3 md:p-5 space-y-4">
+    <div className="min-h-[100dvh] pos-canvas pos-touch p-3 md:p-5 space-y-4 overflow-x-hidden">
       <header className="pos-command-header rounded-2xl px-3 md:px-5 py-3 flex items-center gap-3">
-        <button onClick={() => navigate('/pos')} className="pos-raised-control h-11 w-11 rounded-xl flex items-center justify-center" title="Kembali"><ArrowLeft className="h-5 w-5" /></button>
-        <div><h1 className="text-lg md:text-xl font-bold">Pengaturan POS</h1><p className="text-xs text-muted-foreground">Printer, layar TV & preferensi kasir</p></div>
+        <button onClick={() => navigate('/pos')} className="pos-raised-control h-11 w-11 shrink-0 rounded-xl flex items-center justify-center" title="Kembali"><ArrowLeft className="h-5 w-5" /></button>
+        <div className="min-w-0"><h1 className="text-base sm:text-lg md:text-xl font-bold truncate">Pengaturan POS</h1><p className="text-xs text-muted-foreground truncate">Printer, shift &amp; preferensi kasir</p></div>
       </header>
 
-      <div className="grid md:grid-cols-[220px_1fr] gap-4">
-        <nav className="pos-panel rounded-2xl p-2 flex md:flex-col gap-1 h-fit overflow-x-auto">
+      <div className="grid md:grid-cols-[220px_1fr] gap-4 items-start">
+        <nav className="pos-panel rounded-2xl p-2 flex md:flex-col gap-1 h-fit w-full min-w-0 overflow-x-auto">
           {tabs.map((t) => (
             <button key={t.id} onClick={() => setTab(t.id)}
               className={cn('shrink-0 md:flex-none flex items-center gap-2 rounded-xl px-3 h-11 text-sm font-semibold transition', tab === t.id ? 'bg-primary text-primary-foreground shadow' : 'hover:bg-muted')}>

@@ -26,14 +26,14 @@ const TABS: { id: Tab; label: string; icon: any }[] = [
 ];
 
 const Line = ({ l, v, strong, tone }: { l: string; v: string; strong?: boolean; tone?: 'neg' | 'pos' }) => (
-  <div className={cn('flex justify-between items-center gap-3 px-4 md:px-5 py-3.5 border-b last:border-b-0 text-[15px]', strong && 'bg-primary/5 font-bold')}>
-    <span className={cn(!strong && 'text-foreground/80')}>{l}</span>
-    <span className={cn('tabular-nums font-semibold', tone === 'neg' && 'text-destructive', tone === 'pos' && 'text-success')}>{v}</span>
+  <div className={cn('flex justify-between items-center gap-3 px-3.5 sm:px-5 py-3 border-b last:border-b-0 text-sm sm:text-[15px]', strong && 'bg-primary/5 font-bold')}>
+    <span className={cn('min-w-0 truncate', !strong && 'text-foreground/80')}>{l}</span>
+    <span className={cn('shrink-0 tabular-nums font-semibold', tone === 'neg' && 'text-destructive', tone === 'pos' && 'text-success')}>{v}</span>
   </div>
 );
 const Panel = ({ children }: { children: React.ReactNode }) => <div className="rounded-2xl border bg-card overflow-hidden">{children}</div>;
 const TotalBar = ({ cells }: { cells: string[] }) => (
-  <div className="mt-3 rounded-2xl bg-primary text-primary-foreground px-5 py-4 flex justify-between font-bold tabular-nums">
+  <div className="mt-3 rounded-2xl bg-primary text-primary-foreground px-3.5 sm:px-5 py-3.5 sm:py-4 flex justify-between items-center gap-2 text-sm sm:text-base font-bold tabular-nums">
     {cells.map((c, i) => <span key={i}>{c}</span>)}
   </div>
 );
@@ -108,7 +108,7 @@ export const POSShiftPage = ({ branchId, branchName, kasirName }: { branchId: st
 
       <div className="grid md:grid-cols-[260px_1fr] gap-4 items-start">
         {/* Left nav */}
-        <div className="space-y-2">
+        <div className="space-y-2 min-w-0 w-full">
           {viewShift && activeShift?.id !== viewShift.id && (
             <Button variant="outline" className="w-full h-11 rounded-xl" onClick={() => { setViewShift(null); setTab('recap'); }}><ArrowLeft className="h-4 w-4 mr-1" /> Kembali ke shift aktif</Button>
           )}
@@ -152,50 +152,50 @@ export const POSShiftPage = ({ branchId, branchName, kasirName }: { branchId: st
               </div>}
 
               {tab === 'payment' && <div>
-                <h2 className="text-lg font-bold mb-3">Penjualan Berdasarkan Metode Pembayaran</h2>
+                <h2 className="text-base sm:text-lg font-bold mb-3">Penjualan Berdasarkan Metode Pembayaran</h2>
                 <Panel>
-                  <div className="grid grid-cols-[1fr_80px_140px] px-5 py-3 text-xs font-bold uppercase text-muted-foreground border-b"><span>Metode</span><span className="text-right">Trx</span><span className="text-right">Nominal</span></div>
+                  <div className="grid grid-cols-[1fr_44px_minmax(88px,auto)] gap-2 px-3.5 sm:px-5 py-3 text-xs font-bold uppercase text-muted-foreground border-b"><span>Metode</span><span className="text-right">Trx</span><span className="text-right">Nominal</span></div>
                   {r.payments.length ? r.payments.map((p) => (
-                    <div key={p.method} className="grid grid-cols-[1fr_80px_140px] px-5 py-3.5 border-b last:border-b-0 text-[15px]"><span>{lbl(p.method, METHOD)}</span><span className="text-right tabular-nums">{p.count}</span><span className="text-right font-semibold tabular-nums">{rp(p.amount)}</span></div>
-                  )) : <div className="p-5 text-muted-foreground">Belum ada pembayaran</div>}
+                    <div key={p.method} className="grid grid-cols-[1fr_44px_minmax(88px,auto)] gap-2 px-3.5 sm:px-5 py-3 border-b last:border-b-0 text-sm sm:text-[15px]"><span className="truncate">{lbl(p.method, METHOD)}</span><span className="text-right tabular-nums">{p.count}</span><span className="text-right font-semibold tabular-nums">{rp(p.amount)}</span></div>
+                  )) : <div className="p-5 text-muted-foreground text-sm">Belum ada pembayaran</div>}
                 </Panel>
                 <TotalBar cells={['TOTAL', String(r.payments.reduce((s, p) => s + p.count, 0)), rp(r.payments.reduce((s, p) => s + p.amount, 0))]} />
               </div>}
 
               {tab === 'detail' && <div>
-                <h2 className="text-lg font-bold mb-3">Rincian Penjualan</h2>
+                <h2 className="text-base sm:text-lg font-bold mb-3">Rincian Penjualan</h2>
                 <Panel>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-[15px]">
-                      <thead className="text-xs uppercase text-muted-foreground"><tr className="border-b"><th className="text-left px-5 py-3">Menu</th><th className="text-right px-3">Jumlah</th><th className="text-right px-5">Subtotal</th></tr></thead>
+                    <table className="w-full text-sm sm:text-[15px]">
+                      <thead className="text-xs uppercase text-muted-foreground"><tr className="border-b"><th className="text-left px-3.5 sm:px-5 py-3">Menu</th><th className="text-right px-2 sm:px-3">Qty</th><th className="text-right px-3.5 sm:px-5">Subtotal</th></tr></thead>
                       <tbody>{(r.products || []).slice().sort((a, b) => a.name.localeCompare(b.name)).map((p, i) => (
-                        <tr key={p.name} className={cn('border-b last:border-b-0', i % 2 === 0 && 'bg-primary/[0.03]')}><td className="px-5 py-3">{p.name}</td><td className="text-right px-3 tabular-nums">{p.qty}</td><td className="text-right px-5 font-semibold tabular-nums">{rp(p.amount)}</td></tr>
+                        <tr key={p.name} className={cn('border-b last:border-b-0', i % 2 === 0 && 'bg-primary/[0.03]')}><td className="px-3.5 sm:px-5 py-3">{p.name}</td><td className="text-right px-2 sm:px-3 tabular-nums">{p.qty}</td><td className="text-right px-3.5 sm:px-5 font-semibold tabular-nums">{rp(p.amount)}</td></tr>
                       ))}</tbody>
                     </table>
-                    {!(r.products || []).length && <div className="p-5 text-muted-foreground">Belum ada penjualan</div>}
+                    {!(r.products || []).length && <div className="p-5 text-muted-foreground text-sm">Belum ada penjualan</div>}
                   </div>
                 </Panel>
                 <TotalBar cells={['TOTAL', `${(r.products || []).reduce((s, p) => s + p.qty, 0)} item`, rp((r.products || []).reduce((s, p) => s + p.amount, 0))]} />
               </div>}
 
               {tab === 'menu' && <div className="space-y-3">
-                <h2 className="text-lg font-bold">Penjualan Berdasarkan Brand & Menu</h2>
+                <h2 className="text-base sm:text-lg font-bold">Penjualan Berdasarkan Brand & Menu</h2>
                 {brands.length ? brands.map(([brand, items]) => {
                   const cats: Record<string, typeof items> = {};
                   items.forEach((p) => { (cats[p.category || 'Lainnya'] ??= []).push(p); });
                   return (
                     <Panel key={brand}>
-                      <div className="grid grid-cols-[1fr_70px_120px] px-5 py-3 bg-primary/10 font-bold"><span>{brand}</span><span className="text-right text-xs uppercase self-center">Qty</span><span className="text-right text-xs uppercase self-center">Subtotal</span></div>
+                      <div className="grid grid-cols-[1fr_40px_minmax(82px,auto)] gap-2 px-3.5 sm:px-5 py-3 bg-primary/10 font-bold text-sm sm:text-base"><span className="truncate">{brand}</span><span className="text-right text-xs uppercase self-center">Qty</span><span className="text-right text-xs uppercase self-center">Subtotal</span></div>
                       {Object.entries(cats).map(([cat, ps]) => (
-                        <div key={cat} className="px-5 py-2">
+                        <div key={cat} className="px-3.5 sm:px-5 py-2">
                           <div className="text-xs font-bold uppercase tracking-wide text-muted-foreground py-1">{cat}</div>
-                          {ps.map((p) => <div key={p.name} className="grid grid-cols-[1fr_70px_120px] py-1.5 text-[15px]"><span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-primary" />{p.name}</span><span className="text-right tabular-nums">{p.qty}</span><span className="text-right tabular-nums">{rp(p.amount)}</span></div>)}
+                          {ps.map((p) => <div key={p.name} className="grid grid-cols-[1fr_40px_minmax(82px,auto)] gap-2 py-1.5 text-sm sm:text-[15px]"><span className="flex items-center gap-2 min-w-0 truncate"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span className="truncate">{p.name}</span></span><span className="text-right tabular-nums">{p.qty}</span><span className="text-right tabular-nums">{rp(p.amount)}</span></div>)}
                         </div>
                       ))}
-                      <div className="grid grid-cols-[1fr_70px_120px] px-5 py-3 border-t font-bold text-primary"><span>TOTAL {brand}</span><span className="text-right tabular-nums">{items.reduce((s, p) => s + p.qty, 0)}</span><span className="text-right tabular-nums">{rp(items.reduce((s, p) => s + p.amount, 0))}</span></div>
+                      <div className="grid grid-cols-[1fr_40px_minmax(82px,auto)] gap-2 px-3.5 sm:px-5 py-3 border-t font-bold text-primary text-sm sm:text-base"><span className="truncate">TOTAL {brand}</span><span className="text-right tabular-nums">{items.reduce((s, p) => s + p.qty, 0)}</span><span className="text-right tabular-nums">{rp(items.reduce((s, p) => s + p.amount, 0))}</span></div>
                     </Panel>
                   );
-                }) : <Panel><div className="p-5 text-muted-foreground">Belum ada penjualan</div></Panel>}
+                }) : <Panel><div className="p-5 text-muted-foreground text-sm">Belum ada penjualan</div></Panel>}
               </div>}
 
               {tab === 'type' && <div>
