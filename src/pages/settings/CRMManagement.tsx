@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { segmentOf, SEGMENT_LABEL, daysToBirthday, waPhone, type Segment } from "@/lib/crm-segments";
 import { BlastDialog } from "@/components/crm/BlastDialog";
+import LoyaltyManagement from "./LoyaltyManagement";
 
 interface Cust {
   id: string; name: string; phone: string | null; email: string | null; address: string | null; birthday: string | null;
@@ -93,7 +94,7 @@ export default function CRMManagement() {
   };
 
   const sendBirthday = (c: Cust) => {
-    const msg = `Halo ${c.name}! 🎉 Selamat ulang tahun dari Zeger Coffee. Ada hadiah spesial menantimu di outlet kami minggu ini ☕`;
+    const msg = `Halo ${c.name}! 🎉 Selamat ulang tahun! Ada hadiah spesial menantimu di outlet kami minggu ini ☕`;
     window.open(`https://wa.me/${waPhone(c.phone)}?text=${encodeURIComponent(msg)}`, "_blank");
   };
 
@@ -101,8 +102,8 @@ export default function CRMManagement() {
     <main className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2"><Users className="w-6 h-6 text-primary" /> CRM Pelanggan</h1>
-          <p className="text-sm text-muted-foreground">Satu data pelanggan dari Kasir POS, Aplikasi Customer & Rider</p>
+          <h1 className="text-2xl font-bold flex items-center gap-2"><Users className="w-6 h-6 text-primary" /> CRM &amp; Marketing</h1>
+          <p className="text-sm text-muted-foreground">Pelanggan · Loyalty &amp; Poin · Kampanye Marketing</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setImportOpen(true)}><Upload className="w-4 h-4 mr-2" />Import Excel</Button>
@@ -113,7 +114,11 @@ export default function CRMManagement() {
       </header>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList><TabsTrigger value="dashboard">Dashboard</TabsTrigger><TabsTrigger value="data">Data Pelanggan</TabsTrigger></TabsList>
+        <TabsList>
+          <TabsTrigger value="dashboard">Ringkasan CRM &amp; Marketing</TabsTrigger>
+          <TabsTrigger value="data">Database Pelanggan</TabsTrigger>
+          <TabsTrigger value="loyalty">Loyalty, Tier &amp; Reward</TabsTrigger>
+        </TabsList>
 
         <TabsContent value="dashboard" className="space-y-4 mt-4">
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
@@ -210,6 +215,10 @@ export default function CRMManagement() {
             </table>
             {filtered.length > 500 && <p className="p-3 text-xs text-muted-foreground">Menampilkan 500 dari {filtered.length}. Gunakan pencarian/filter atau Export Excel.</p>}
           </CardContent></Card>
+        </TabsContent>
+
+        <TabsContent value="loyalty" className="mt-4">
+          <LoyaltyManagement />
         </TabsContent>
       </Tabs>
 

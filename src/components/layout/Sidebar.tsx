@@ -137,7 +137,6 @@ export const Sidebar = ({ userRole = "customer", isOpen, onToggle }: SidebarProp
       children: [
         { id: "sales-report", label: "Sales Report", icon: FileText, path: "/reports/sales" },
         { id: "inventory-report", label: "Inventory Report", icon: FileText, path: "/reports/inventory" },
-        { id: "financial-report", label: "Financial Report", icon: FileText, path: "/reports/financial" },
       ]
     },
     {
@@ -147,7 +146,6 @@ export const Sidebar = ({ userRole = "customer", isOpen, onToggle }: SidebarProp
       roles: ["ho_admin", "branch_manager"],
       children: [
         { id: "user-management", label: "User Management", icon: Users, path: userRole === 'ho_admin' ? "/admin/users" : "/branch/users" },
-        { id: "branches", label: "Kelola Cabang", icon: Building2, path: "/branches", roles: ["ho_admin"] },
         { id: "riders", label: "Kelola Rider", icon: Truck, path: "/riders" }
       ]
     }

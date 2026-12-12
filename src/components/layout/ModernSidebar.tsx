@@ -86,13 +86,21 @@ const getMenuItems = (userRole: string): MenuItem[] => [
     icon: BarChart3,
     roles: ["1_HO_Admin", "1_HO_Owner", "2_Hub_Branch_Manager", "3_SB_Branch_Manager", "ho_admin", "branch_manager", "sb_branch_manager", "bh_report"],
     children: [
-      { id: "central-kitchen", label: "Branch Hub", icon: Coffee, path: "/analytics/central-kitchen", roles: ["1_HO_Admin", "1_HO_Owner", "2_Hub_Branch_Manager", "ho_admin", "branch_manager"] },
       { id: "transactions", label: "Transactions", icon: FileText, path: "/transactions" },
       { id: "transaction-details", label: "Details Transaction", icon: BarChart3, path: "/transaction-details" },
       { id: "cash-deposit", label: "Cash Deposit", icon: Banknote, path: "/analytics/cash-deposit", module: "rider", roles: ["1_HO_Admin", "1_HO_Owner", "2_Hub_Branch_Manager", "3_SB_Branch_Manager", "ho_admin", "branch_manager", "sb_branch_manager"] },
       { id: "orders-management", label: "Online Orders", icon: ShoppingCart, path: "/orders-management", module: "customer_app", roles: ["1_HO_Admin", "1_HO_Owner", "2_Hub_Branch_Manager", "3_SB_Branch_Manager", "ho_admin", "branch_manager", "sb_branch_manager"] },
-      { id: "crm-pelanggan", label: "CRM Pelanggan", icon: Users, path: "/settings/app-management/crm", roles: ["1_HO_Admin", "1_HO_Owner", "2_Hub_Branch_Manager", "3_SB_Branch_Manager", "ho_admin", "ho_owner", "branch_manager", "sb_branch_manager", "finance"] },
       { id: "rider-performance", label: "Performa Rider", icon: Users, path: "/rider-performance", module: "rider" }
+    ]
+  },
+  {
+    id: "crm-marketing",
+    label: "CRM & Marketing",
+    icon: Users,
+    roles: ["1_HO_Admin", "1_HO_Owner", "2_Hub_Branch_Manager", "3_SB_Branch_Manager", "ho_admin", "ho_owner", "branch_manager", "sb_branch_manager", "finance"],
+    children: [
+      { id: "crm-dashboard", label: "Ringkasan & Pelanggan", icon: Users, path: "/crm/dashboard" },
+      { id: "crm-loyalty", label: "Loyalty & Reward", icon: Award, path: "/settings/app-management/loyalty" }
     ]
   },
   {
@@ -172,8 +180,7 @@ const getMenuItems = (userRole: string): MenuItem[] => [
     children: [
       { id: "pos-report", label: "Laporan POS", icon: FileText, path: "/reports/pos" },
       { id: "sales-report", label: "Sales Report", icon: FileText, path: "/reports/sales" },
-      { id: "inventory-report", label: "Inventory Report", icon: FileText, path: "/reports/inventory" },
-      { id: "financial-report", label: "Financial Report", icon: FileText, path: "/reports/financial" }
+      { id: "inventory-report", label: "Inventory Report", icon: FileText, path: "/reports/inventory" }
     ]
   },
   { 
@@ -239,13 +246,6 @@ const getMenuItems = (userRole: string): MenuItem[] => [
         icon: Truck, 
         path: "/settings/riders",
         module: "rider"
-      },
-      { 
-        id: "branch-management", 
-        label: "Branch Management", 
-        icon: Building2, 
-        path: "/settings/branches",
-        roles: ["1_HO_Admin", "1_HO_Owner", "2_Hub_Branch_Manager", "ho_admin", "branch_manager"]
       },
       { 
         id: "rider-reassignment", 
