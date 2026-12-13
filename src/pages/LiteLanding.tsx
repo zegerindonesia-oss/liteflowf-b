@@ -1165,6 +1165,64 @@ export const LiteLanding = () => {
             })}
           </div>
         </section>
+
+        {/* Upselling ke Flow F&B Pro */}
+        <section id="pro-upsell" className="max-w-5xl mx-auto px-5 pb-24">
+          <Reveal>
+            <div className="flow-dark-lux rounded-[32px] p-8 md:p-12 border border-red-500/25 relative overflow-hidden">
+              <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-8 items-center">
+                <div className="space-y-4">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-red-500/20 border border-red-400/30 px-3.5 py-1 text-[11px] font-extrabold tracking-widest text-red-300 uppercase">
+                    <Sparkles className="h-3.5 w-3.5" /> SIAP EKSPANSI? · FLOW F&amp;B PRO
+                  </span>
+                  <h2 className="text-3xl md:text-4xl font-extrabold leading-tight text-white">
+                    Punya banyak cabang atau butuh real-time cloud?{' '}
+                    <span className="text-red-400">Saatnya beralih ke Flow F&amp;B Pro.</span>
+                  </h2>
+                  <p className="text-sm text-white/75 leading-relaxed">
+                    Flow F&amp;B Lite ideal untuk 1 outlet offline-first. Jika bisnis Anda sudah berkembang ke multi-outlet, membutuhkan transaksi real-time lintas cabang, aplikasi customer, hingga armada keliling/rider — upgrade kapan saja ke ekosistem lengkap <strong>Flow F&amp;B Pro</strong>.
+                  </p>
+                  <div className="grid sm:grid-cols-2 gap-2.5 pt-2 text-xs text-white/90">
+                    {[
+                      'Multi-Outlet & Multi-Kasir Real-time',
+                      '1 Backoffice Pusat + Transfer Stok Cabang',
+                      'Aplikasi Customer (Order Online & Loyalty)',
+                      'Mobile Selling & Armada Rider Keliling',
+                      'Kitchen Display (KDS) & Layar Antrean TV',
+                      'Cloud Database Real-time & Backup Otomatis',
+                    ].map((feat) => (
+                      <div key={feat} className="flex items-center gap-2">
+                        <Check className="h-4 w-4 text-emerald-400 shrink-0" />
+                        <span>{feat}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-3xl bg-white/[0.06] border border-white/15 backdrop-blur-md p-6 text-center space-y-4">
+                  <div className="text-xs font-bold tracking-widest text-amber-300 uppercase">
+                    ECOSYSTEM ENTERPRISE F&amp;B
+                  </div>
+                  <div className="text-2xl font-extrabold text-white">Flow F&amp;B Pro</div>
+                  <p className="text-xs text-white/70 leading-relaxed">
+                    Solusi cloud real-time lengkap untuk brand cafe, resto, gerobak keliling, dan jaringan franchise multi-cabang.
+                  </p>
+                  <a
+                    href="https://flowfnb.flowsstack.com/landing"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flow-btn w-full h-12 rounded-full font-extrabold text-sm inline-flex items-center justify-center gap-2"
+                  >
+                    Pelajari Flow F&amp;B Pro <ArrowRight className="h-4 w-4" />
+                  </a>
+                  <div className="text-[11px] text-white/50">
+                    flowfnb.flowsstack.com/landing
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </section>
       </main>
 
       <FlowFooter />
