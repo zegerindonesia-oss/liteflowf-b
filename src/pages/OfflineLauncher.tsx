@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { localDB } from '@/lib/local-db';
+import { supabase } from '@/integrations/supabase/client';
 import {
   DEFAULT_BRANCH_ID,
   DEFAULT_OWNER_PROFILE_ID,
@@ -115,7 +116,10 @@ export const OfflineLauncher = ({ onComplete, embedded = false }: { onComplete?:
       );
       await localDB.setTable('profiles', profiles);
 
+      const ownerEmail = email.trim() || 'owner@toko.local';
+      const ownerPass = ownerPassword.trim() || '123456';
       localStorage.setItem(SETUP_KEY, '1');
+      await supabase.auth.signInWithPassword({ email: ownerEmail, password: ownerPass }).catch(() => {});
       if (!embedded) setSetupDone(true);
       toast.success('Profil usaha berhasil disimpan!');
       if (onComplete) onComplete();

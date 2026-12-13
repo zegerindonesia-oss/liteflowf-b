@@ -21,9 +21,10 @@ export const HomeGate = ({ children }: { children: ReactNode }) => {
       </div>
     );
   }
-  if (!user) return <Navigate to="/auth" replace />;
-  if (!setupDone && !alreadyConfigured) {
+  const explicitlySignedOut = localStorage.getItem('zeger_offline_signed_out_v1') === '1';
+  if (!setupDone && !alreadyConfigured && !explicitlySignedOut) {
     return <OfflineLauncher onComplete={() => { localStorage.setItem('zeger_store_setup_done', '1'); setSetupDone(true); }} />;
   }
+  if (!user) return <Navigate to="/auth" replace />;
   return <>{children}</>;
 };
