@@ -23,7 +23,9 @@ interface StoredToken {
   expires_at: number;
 }
 
-const DEFAULT_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+const DEFAULT_CLIENT_ID =
+  import.meta.env.VITE_GOOGLE_CLIENT_ID ||
+  '1055596121903-vrg425vhgnpsuvekshjaanjsvjkjdjfq.apps.googleusercontent.com';
 
 export function getDriveConfig(): GoogleDriveConfig {
   try {
