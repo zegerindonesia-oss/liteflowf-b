@@ -175,28 +175,100 @@ const TRUSTED_BRANDS = [
 
 const DEMO_VIDEOS = [
   {
-    id: 'pos-demo',
-    badge: '01 · Kasir POS',
-    title: 'Transaksi Kasir & Cetak Struk Bluetooth',
+    id: 'video-1-overview',
+    badge: 'Video 1 · Hero & Overview',
+    title: 'Alur Lengkap Flow F&B Lite (Aktivasi → Kasir → Owner)',
+    pageHint: 'Halaman: Aktivasi Lisensi & Setup Usaha',
+    duration: '01:30',
+    thumb: demoDash,
+    driveUrl: '', // Tempel link Google Drive preview Video 1 di sini
+  },
+  {
+    id: 'video-2-pos',
+    badge: 'Video 2 · Halaman Kasir POS',
+    title: 'Transaksi Kasir Cepat, Meja QR & Struk Bluetooth Offline',
+    pageHint: 'Halaman: POS Kasir (/pos)',
     duration: '01:45',
     thumb: featPos,
-    driveUrl: '', // Tempel link Google Drive preview di sini nanti
+    driveUrl: '', // Tempel link Google Drive preview Video 2 di sini
   },
   {
-    id: 'hris-demo',
-    badge: '02 · HRIS & Absensi',
-    title: 'Absensi Kamera Selfie, Telat & Slip Gaji',
-    duration: '02:10',
-    thumb: featBack,
-    driveUrl: '',
+    id: 'video-3-inventory',
+    badge: 'Video 3 · Halaman Inventory & BOM',
+    title: 'Stok Bahan Baku & Resep Otomatis Terpotong + HPP',
+    pageHint: 'Halaman: Inventory & Resep BOM',
+    duration: '01:50',
+    thumb: featBom,
+    driveUrl: '', // Tempel link Google Drive preview Video 3 di sini
   },
   {
-    id: 'looker-demo',
-    badge: '03 · Back Office & Looker',
-    title: 'HPP Otomatis, Sync Drive & Looker Studio',
-    duration: '02:30',
+    id: 'video-4-finance',
+    badge: 'Video 4 · Halaman Finance & Laporan Shift',
+    title: 'Laporan Shift, PO Supplier, Jatuh Tempo & Laba Rugi',
+    pageHint: 'Halaman: Laporan Shift & Akuntansi',
+    duration: '02:05',
     thumb: featFinance,
-    driveUrl: '',
+    driveUrl: '', // Tempel link Google Drive preview Video 4 di sini
+  },
+  {
+    id: 'video-5-hris-crm',
+    badge: 'Video 5 · Halaman HRIS & CRM',
+    title: 'Absensi Foto Selfie, Slip Gaji & CRM Loyalty Pelanggan',
+    pageHint: 'Halaman: Absensi Kasir, HRIS & CRM Marketing',
+    duration: '02:10',
+    thumb: demoCrm,
+    driveUrl: '', // Tempel link Google Drive preview Video 5 di sini
+  },
+  {
+    id: 'video-6-hybrid',
+    badge: 'Video 6 · Halaman Hybrid Google Drive',
+    title: 'Sync 1-Klik Google Drive ke Web Owner & Looker Studio',
+    pageHint: 'Halaman: Header Sync Drive & Web Backoffice',
+    duration: '01:55',
+    thumb: demoInvoice,
+    driveUrl: '', // Tempel link Google Drive preview Video 6 di sini
+  },
+];
+
+const PAIN_POINTS = [
+  {
+    t: 'Iuran kasir bulanan bikin boncos',
+    d: 'Baru merintis atau omzet lagi sepi, tapi tiap bulan tetap wajib bayar langganan Rp 200rb–500rb cuma buat pakai kasir.',
+  },
+  {
+    t: 'Internet mati, kasir ikut lumpuh',
+    d: 'Pelanggan antre panjang, sistem cloud muter terus karena sinyal lemot. Akhirnya balik catat manual di kertas.',
+  },
+  {
+    t: 'Stok & HPP nggak pernah ketahuan',
+    d: 'Outlet kelihatan ramai, tapi uangnya nggak jelas ke mana karena bahan baku bocor dan HPP resep tidak terhitung.',
+  },
+  {
+    t: 'Titip absen & rekap gaji makan waktu',
+    d: 'Akhir bulan masih pusing hitung keterlambatan, lembur, dan buat slip gaji karyawan satu per satu di Excel.',
+  },
+];
+
+const FAQS = [
+  {
+    q: 'Apakah benar cukup bayar 1x Rp 199.000 tanpa biaya bulanan selamanya?',
+    a: 'Benar 100%. Anda cukup bayar Rp 199.000 sekali saja untuk 1 perangkat Android kasir + akses Web Owner Viewer. Tidak ada biaya berlangganan bulanan atau tahunan.',
+  },
+  {
+    q: 'Kalau internet atau Wi-Fi di outlet mati, apakah kasir tetap bisa jualan?',
+    a: 'Tetap jalan 100%! Semua menu, harga, stok, transaksi, hingga cetak struk thermal Bluetooth tersimpan lokal di perangkat Anda (offline-first).',
+  },
+  {
+    q: 'Bagaimana cara Owner memantau omzet dari rumah jika aplikasinya offline?',
+    a: 'Pakai fitur Hybrid Sync Google Drive! Kasir cukup klik "Kirim Data ke Drive" saat ada koneksi, lalu Owner buka liteflowpos.flowsstack.com dari laptop/HP dan klik "Update Data dari Drive" — seluruh laporan langsung muncul gratis di Google Drive Anda.',
+  },
+  {
+    q: 'Bagaimana cara mendapatkan APK dan Kode Lisensi setelah membayar?',
+    a: 'Setelah pembayaran QRIS/VA di DOKU berhasil, sistem otomatis mengirimkan email berisi Kode Lisensi 10 karakter, link download APK Android, dan panduan lengkap ke email Anda dalam hitungan detik.',
+  },
+  {
+    q: 'Bagaimana jika nanti usaha saya berkembang menjadi banyak cabang?',
+    a: 'Flow F&B Lite dirancang optimal untuk 1 outlet (1 kasir + 1 backoffice). Jika nanti Anda buka banyak cabang dan butuh pemantauan multi-cabang real-time, Anda bisa upgrade kapan saja ke Flow F&B Pro.',
   },
 ];
 
@@ -223,6 +295,7 @@ export const LiteLanding = () => {
   const [mobileNav, setMobileNav] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeVideo, setActiveVideo] = useState<typeof DEMO_VIDEOS[0] | null>(null);
+  const [faqOpen, setFaqOpen] = useState<number | null>(0);
 
   const [buyerIdx, setBuyerIdx] = useState(0);
   const [showNotif, setShowNotif] = useState(true);
@@ -597,6 +670,76 @@ export const LiteLanding = () => {
           </Reveal>
         </section>
 
+        {/* Fakta Pahit — Pain Agitation (Automotion-style Conversion Flow) */}
+        <section id="cara-kerja" className="max-w-7xl mx-auto px-5 py-14">
+          <div className="flow-dark-lux rounded-[32px] p-7 md:p-12 space-y-8">
+            <Reveal className="max-w-3xl">
+              <div className="text-xs font-bold tracking-[0.28em] text-red-400 uppercase">FAKTA PAHIT</div>
+              <h2 className="mt-2 text-3xl md:text-5xl font-extrabold leading-tight">
+                Usaha F&amp;B ramai tiap hari. <span className="text-red-400">Tapi untungnya sering nggak kelihatan.</span>
+              </h2>
+              <p className="mt-3 text-sm md:text-base text-white/75 max-w-2xl">
+                Banyak pemilik cafe &amp; resto rajin jualan, tapi bocor di sistem kasir yang mahal, stok tidak terkontrol, dan laporan keuangan yang berantakan.
+              </p>
+            </Reveal>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {PAIN_POINTS.map((p, idx) => (
+                <Reveal key={p.t} delay={idx * 0.06}>
+                  <div className="rounded-2xl bg-white/[0.06] border border-white/10 backdrop-blur-md p-5 h-full space-y-2">
+                    <div className="h-8 w-8 rounded-xl bg-red-500/20 text-red-300 font-black text-xs grid place-items-center">
+                      0{idx + 1}
+                    </div>
+                    <div className="font-extrabold text-base text-white">{p.t}</div>
+                    <p className="text-xs text-white/70 leading-relaxed">{p.d}</p>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+
+            <div className="rounded-2xl bg-gradient-to-r from-red-600/25 via-red-500/15 to-transparent border border-red-400/25 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="text-sm md:text-base font-semibold text-white">
+                Bagaimana kalau semua masalah itu selesai dalam <span className="text-red-300 font-extrabold">1 aplikasi</span>, cukup bayar <span className="text-emerald-300 font-extrabold">1x seumur hidup</span>?
+              </div>
+              <button
+                type="button"
+                onClick={() => scrollTo('demo-video')}
+                className="flow-btn shrink-0 rounded-full px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5"
+              >
+                Lihat Cara Kerjanya <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Cara Kerja 4 Langkah */}
+        <section className="max-w-7xl mx-auto px-5 py-10">
+          <Reveal className="text-center max-w-2xl mx-auto">
+            <div className="text-xs font-bold tracking-[0.3em] flow-red">CARA KERJA</div>
+            <h2 className="mt-2 text-3xl md:text-4xl font-extrabold flow-ink">
+              Dari beli sampai siap jualan dalam <span className="flow-red">5 menit.</span>
+            </h2>
+          </Reveal>
+          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              ['1', 'Beli & Aktivasi Instan', 'Bayar Rp 199rb via QRIS/VA → langsung terima APK & Kode Lisensi otomatis di email Anda.'],
+              ['2', 'Jualan Offline di Kasir', 'Input pesanan, split bill, meja QR & cetak struk Bluetooth tetap lancar meski internet mati.'],
+              ['3', 'Stok, HPP & HRIS Otomatis', 'Bahan baku terpotong otomatis per resep, kasir absen selfie, dan laba rugi langsung terhitung.'],
+              ['4', 'Sync Drive ke Web Owner', 'Klik Sync Google Drive 1x → Owner bisa pantau omzet & laporan dari laptop/HP di mana saja.'],
+            ].map(([no, t, d], idx) => (
+              <Reveal key={no} delay={idx * 0.06}>
+                <div className="flow-glass rounded-3xl p-6 h-full space-y-2.5">
+                  <div className="inline-flex h-9 w-9 rounded-xl flow-bg-red font-black text-sm items-center justify-center">
+                    {no}
+                  </div>
+                  <div className="font-extrabold text-base flow-ink">{t}</div>
+                  <p className="text-xs flow-muted leading-relaxed">{d}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
         {/* 4 Core Pillars */}
         <section className="max-w-7xl mx-auto px-5 py-16">
           <Reveal className="text-center">
@@ -715,8 +858,9 @@ export const LiteLanding = () => {
                   </div>
                   <div className="p-6">
                     <div className="font-extrabold text-base flow-ink">{vid.title}</div>
+                    <div className="text-[11px] font-semibold flow-red mt-1.5">{vid.pageHint}</div>
                     <div className="text-xs flow-muted mt-1 flex items-center gap-1.5">
-                      <Play className="h-3.5 w-3.5 flow-red" /> Klik untuk putar video demo
+                      <Play className="h-3.5 w-3.5 flow-red" /> {vid.driveUrl ? 'Putar video demo' : 'Placeholder video — klik untuk info slot'}
                     </div>
                   </div>
                 </motion.button>
@@ -990,6 +1134,37 @@ export const LiteLanding = () => {
             </div>
           </div>
         </section>
+        {/* FAQ Accordion */}
+        <section id="faq" className="max-w-4xl mx-auto px-5 pb-24">
+          <Reveal className="text-center max-w-2xl mx-auto">
+            <div className="text-xs font-bold tracking-[0.3em] flow-red">FAQ</div>
+            <h2 className="mt-2 text-3xl md:text-4xl font-extrabold flow-ink">
+              Pertanyaan yang sering <span className="flow-red">ditanyakan.</span>
+            </h2>
+          </Reveal>
+          <div className="mt-10 space-y-3">
+            {FAQS.map((item, idx) => {
+              const isOpen = faqOpen === idx;
+              return (
+                <div key={item.q} className="flow-card rounded-2xl overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setFaqOpen(isOpen ? null : idx)}
+                    className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm md:text-base flow-ink"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${isOpen ? 'rotate-180 flow-red' : ''}`} />
+                  </button>
+                  {isOpen && (
+                    <div className="px-6 pb-5 text-sm flow-muted leading-relaxed border-t border-border/50 pt-3">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
       </main>
 
       <FlowFooter />
@@ -1041,9 +1216,10 @@ export const LiteLanding = () => {
           ) : (
             <div className="aspect-video w-full rounded-2xl bg-muted/60 border flex flex-col items-center justify-center p-6 text-center space-y-3">
               <Play className="h-12 w-12 flow-red" />
-              <div className="font-bold">Video Demo Siap Diputar</div>
+              <div className="font-bold">Slot Placeholder: {activeVideo?.badge}</div>
+              <div className="text-xs font-semibold flow-red">{activeVideo?.pageHint}</div>
               <p className="text-xs flow-muted max-w-sm">
-                Slot video Google Drive siap diisi. Anda juga bisa langsung mencoba aplikasinya atau lanjut membeli promo Rp 199.000.
+                Slot video Google Drive (<code className="font-mono">{activeVideo?.id}</code>) siap diisi. Anda bisa langsung lanjut mengambil promo Rp 199.000 di bawah ini.
               </p>
               <button
                 onClick={() => {
