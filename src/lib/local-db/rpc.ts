@@ -203,31 +203,110 @@ export async function executeLocalRPC(fnName: string, params: Record<string, any
 
       case 'crm_customer_list': {
         const customers = localDB.getTable('customer_users');
-        return { data: customers, error: null };
+        const txs = localDB.getTable('pos_transactions').filter((t) => !t.is_voided && t.status !== 'voided');
+        const branches = localDB.getTable('branches');
+        const branchMap = new Map(branches.map((b) => [b.id, b.name]));
+        const cutoff30d = Date.now() - 30 * 86400000;
+
+        const enriched = customers.map((c) => {
+          const myTxs = txs.filter(
+            (t) =>
+              (t.customer_id && t.customer_id === c.id) ||
+              (c.phone && t.customer_phone && String(t.customer_phone).trim() === String(c.phone).trim())
+          );
+          let totalSpent = 0;
+          let spent30d = 0;
+          let lastOrderAt: string | null = null;
+          for (const t of myTxs) {
+            const amt = Number(t.final_amount ?? t.total_amount ?? 0) || 0;
+            totalSpent += amt;
+            const ts = t.transaction_date || t.created_at;
+            if (ts) {
+              const ms = new Date(ts).getTime();
+              if (!Number.isNaN(ms)) {
+                if (ms >= cutoff30d) spent30d += amt;
+                if (!lastOrderAt || ms > new Date(lastOrderAt).getTime()) lastOrderAt = ts;
+              }
+            }
+          }
+          return {
+            ...c,
+            points: Number(c.points) || 0,
+            is_active: c.is_active !== false,
+            branch_name: c.branch_id ? branchMap.get(c.branch_id) || null : branches[0]?.name || null,
+            order_count: myTxs.length,
+            total_spent: totalSpent,
+            spent_30d: spent30d,
+            last_order_at: lastOrderAt,
+          };
+        });
+        return { data: enriched, error: null };
       }
 
       case 'crm_customer_history': {
         const cid = params._customer_id;
-        const txs = localDB.getTable('pos_transactions').filter((t) => t.customer_id === cid);
+        const cust = localDB.getTable('customer_users').find((c) => c.id === cid);
+        const branches = localDB.getTable('branches');
+        const branchMap = new Map(branches.map((b) => [b.id, b.name]));
+        const txItems = localDB.getTable('pos_transaction_items');
+        const products = localDB.getTable('products');
+        const prodMap = new Map(products.map((p) => [p.id, p.name]));
+
+        const txs = localDB
+          .getTable('pos_transactions')
+          .filter(
+            (t) =>
+              (t.customer_id && t.customer_id === cid) ||
+              (cust?.phone && t.customer_phone && String(t.customer_phone).trim() === String(cust.phone).trim())
+          )
+          .sort((a, b) => new Date(b.transaction_date || b.created_at || 0).getTime() - new Date(a.transaction_date || a.created_at || 0).getTime())
+          .map((t) => {
+            const items = txItems
+              .filter((it) => it.transaction_id === t.id)
+              .map((it) => ({
+                name: it.product_name || prodMap.get(it.product_id) || 'Menu',
+                qty: Number(it.quantity) || 1,
+                subtotal: Number(it.total_price ?? it.subtotal ?? 0) || 0,
+              }));
+            return {
+              channel: 'pos',
+              ref: t.transaction_number || t.id,
+              at: t.transaction_date || t.created_at || now,
+              amount: Number(t.final_amount ?? t.total_amount ?? 0) || 0,
+              branch_name: t.branch_id ? branchMap.get(t.branch_id) || null : null,
+              payment: t.payment_method || 'cash',
+              items,
+            };
+          });
         return { data: txs, error: null };
       }
 
       case 'crm_upsert_customer': {
         const customers = [...localDB.getTable('customer_users')];
         const phone = String(params._phone || '').trim();
-        const idx = customers.findIndex((c) => c.phone === phone || (params._id && c.id === params._id));
+        const idx = customers.findIndex(
+          (c) => (params._id && c.id === params._id) || (phone && c.phone && String(c.phone).trim() === phone)
+        );
+        const existing = idx >= 0 ? customers[idx] : null;
         const record = {
-          id: idx >= 0 ? customers[idx].id : `cust-${Date.now()}`,
+          id: existing ? existing.id : `cust-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           tenant_id: DEFAULT_TENANT_ID,
-          name: params._name || 'Pelanggan',
-          phone,
-          email: params._email || null,
-          notes: params._notes || null,
-          points: idx >= 0 ? customers[idx].points : 0,
+          name: params._name || existing?.name || 'Pelanggan',
+          phone: phone || existing?.phone || null,
+          email: params._email ?? existing?.email ?? null,
+          address: params._address ?? existing?.address ?? null,
+          birthday: params._birthday ?? existing?.birthday ?? null,
+          gender: params._gender ?? existing?.gender ?? null,
+          branch_id: params._branch_id ?? existing?.branch_id ?? null,
+          source_channel: params._source_channel ?? existing?.source_channel ?? 'backoffice',
+          member_code: existing?.member_code || `MBR-${String(Date.now()).slice(-6)}`,
+          notes: params._notes ?? existing?.notes ?? null,
+          points: existing ? Number(existing.points) || 0 : 0,
+          is_active: existing ? existing.is_active !== false : true,
           updated_at: now,
-          created_at: idx >= 0 ? customers[idx].created_at : now,
+          created_at: existing ? existing.created_at : now,
         };
-        if (idx >= 0) customers[idx] = { ...customers[idx], ...record };
+        if (idx >= 0) customers[idx] = { ...existing, ...record };
         else customers.push(record);
         await localDB.setTable('customer_users', customers);
         return { data: record, error: null };

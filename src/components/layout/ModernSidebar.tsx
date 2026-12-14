@@ -29,7 +29,9 @@ import { Layers,
   Image,
   Receipt,
   ClipboardList,
-  RefreshCw
+  RefreshCw,
+  Tag,
+  Ticket
 } from "lucide-react";
 import { MapPin as LocationPin } from "lucide-react";
 import { FlowMark } from "@/components/flow/FlowLogo";
@@ -95,7 +97,11 @@ const getMenuItems = (userRole: string): MenuItem[] => [
     roles: ["1_HO_Admin", "1_HO_Owner", "2_Hub_Branch_Manager", "3_SB_Branch_Manager", "ho_admin", "ho_owner", "branch_manager", "sb_branch_manager", "finance"],
     children: [
       { id: "crm-dashboard", label: "Ringkasan & Pelanggan", icon: Users, path: "/crm/dashboard" },
-      { id: "crm-loyalty", label: "Loyalty & Reward", icon: Award, path: "/settings/app-management/loyalty" }
+      { id: "crm-promos", label: "Promo & Diskon POS", icon: Tag, path: "/settings/promo-management" },
+      { id: "crm-bundles", label: "Paket Bundling", icon: Layers, path: "/settings/bundle-management" },
+      { id: "crm-vouchers", label: "Voucher & Kupon", icon: Ticket, path: "/settings/app-management/vouchers" },
+      { id: "crm-loyalty", label: "Loyalty, Tier & Reward", icon: Award, path: "/settings/app-management/loyalty" },
+      { id: "crm-banners", label: "Banner Promo", icon: Image, path: "/settings/app-management/promo-banners" }
     ]
   },
   {

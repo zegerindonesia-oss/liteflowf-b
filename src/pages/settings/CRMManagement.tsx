@@ -15,6 +15,10 @@ import { toast } from "sonner";
 import { segmentOf, SEGMENT_LABEL, daysToBirthday, waPhone, type Segment } from "@/lib/crm-segments";
 import { BlastDialog } from "@/components/crm/BlastDialog";
 import LoyaltyManagement from "./LoyaltyManagement";
+import PromoManagement from "./PromoManagement";
+import BundleManagement from "./BundleManagement";
+import VoucherManagement from "./VoucherManagement";
+import PromoBannerManagement from "./PromoBannerManagement";
 
 interface Cust {
   id: string; name: string; phone: string | null; email: string | null; address: string | null; birthday: string | null;
@@ -114,10 +118,14 @@ export default function CRMManagement() {
       </header>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList>
-          <TabsTrigger value="dashboard">Ringkasan CRM &amp; Marketing</TabsTrigger>
+        <TabsList className="flex flex-wrap h-auto gap-1">
+          <TabsTrigger value="dashboard">Ringkasan CRM</TabsTrigger>
           <TabsTrigger value="data">Database Pelanggan</TabsTrigger>
-          <TabsTrigger value="loyalty">Loyalty, Tier &amp; Reward</TabsTrigger>
+          <TabsTrigger value="promos">Promo &amp; Diskon</TabsTrigger>
+          <TabsTrigger value="bundles">Paket Bundling</TabsTrigger>
+          <TabsTrigger value="vouchers">Voucher &amp; Kupon</TabsTrigger>
+          <TabsTrigger value="loyalty">Loyalty &amp; Reward</TabsTrigger>
+          <TabsTrigger value="banners">Banner Promo</TabsTrigger>
         </TabsList>
 
         <TabsContent value="dashboard" className="space-y-4 mt-4">
@@ -217,8 +225,24 @@ export default function CRMManagement() {
           </CardContent></Card>
         </TabsContent>
 
+        <TabsContent value="promos" className="mt-4">
+          <PromoManagement />
+        </TabsContent>
+
+        <TabsContent value="bundles" className="mt-4">
+          <BundleManagement />
+        </TabsContent>
+
+        <TabsContent value="vouchers" className="mt-4">
+          <VoucherManagement />
+        </TabsContent>
+
         <TabsContent value="loyalty" className="mt-4">
           <LoyaltyManagement />
+        </TabsContent>
+
+        <TabsContent value="banners" className="mt-4">
+          <PromoBannerManagement />
         </TabsContent>
       </Tabs>
 
