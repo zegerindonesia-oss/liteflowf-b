@@ -26,6 +26,7 @@ import {
   Wallet,
   Play,
   Menu,
+  MonitorSmartphone,
 } from 'lucide-react';
 import { FlowFooter, Reveal } from '@/components/flow/FlowChrome';
 import { FlowLogo } from '@/components/flow/FlowLogo';
@@ -35,6 +36,7 @@ import { PRODUCTS, SOLUTIONS } from '@/lib/flow-content';
 import heroWoman from '@/assets/flow/hero-businesswoman-user.png';
 import demoDash from '@/assets/flow/demo-dashboard.jpg';
 import demoCrm from '@/assets/flow/demo-crm.jpg';
+import demoCfd from '@/assets/flow/demo-cfd.jpg';
 import demoInvoice from '@/assets/flow/demo-invoice.jpg';
 import featPos from '@/assets/flow/feat-pos-kasir.jpg';
 import featBom from '@/assets/flow/feat-bahan-resep.jpg';
@@ -74,16 +76,20 @@ function useCountdown() {
 
 const badges = [
   { icon: ShoppingCart, t: 'POS Kasir Offline', pos: 'top-[7%] -left-[5%]', d: 0 },
-  { icon: Users, t: 'HRIS & Absen Selfie', pos: 'top-[2%] right-[1%]', d: 0.45 },
+  { icon: MonitorSmartphone, t: 'Display Pelanggan 3D', pos: 'top-[2%] right-[1%]', d: 0.45 },
   { icon: Package, t: 'Resep & HPP', pos: 'top-[38%] -left-[10%]', d: 0.9 },
   { icon: Cloud, t: 'Sync Google Drive', pos: 'top-[32%] -right-[8%]', d: 1.35 },
-  { icon: Gift, t: 'Loyalty & CRM', pos: 'bottom-[24%] -right-[7%]', d: 1.8 },
-  { icon: Truck, t: 'PO & Invoice', pos: 'bottom-[12%] -left-[7%]', d: 2.25 },
+  { icon: Gift, t: 'CRM & Meta Ads CSV', pos: 'bottom-[24%] -right-[7%]', d: 1.8 },
+  { icon: Users, t: 'HRIS & Absen Selfie', pos: 'bottom-[12%] -left-[7%]', d: 2.25 },
   { icon: TrendingUp, t: 'Looker Studio', pos: 'bottom-[1%] right-[0%]', d: 2.7 },
 ];
 
 const ticker = [
   'POS Touch Offline',
+  'Customer-Facing Display 3D',
+  'CRM Segmentasi & Meta Ads CSV',
+  'Loyalty Poin & PIN Owner',
+  'Promo, Bundling & Voucher POS',
   'Cetak Struk Bluetooth',
   'Split Bill & Meja QR',
   'Resep BOM & HPP',
@@ -93,38 +99,98 @@ const ticker = [
   'Laba Rugi & Neraca',
   'Auto-Backup Google Drive',
   'Dashboard Looker Studio',
-  'Export Excel 5 Sheet',
   'Sekali Bayar Rp 199rb',
 ];
 
 const LITE_SLUGS = ['pos-kasir', 'back-office', 'bahan-resep', 'invoice', 'laporan-keuangan', 'loyalty-crm'];
-const LITE_PRODUCTS = PRODUCTS.filter((p) => LITE_SLUGS.includes(p.slug));
+const EXTRA_LITE_MODULES = [
+  {
+    slug: 'customer-display',
+    icon: MonitorSmartphone,
+    title: 'Display Pelanggan 3D',
+    short: 'Layar pelanggan Apple 3D & promo upsell real-time offline',
+    headline: 'Layar kedua pelanggan real-time tanpa internet.',
+    desc: 'Tampilkan rincian pesanan, poin member, diskon, dan slide promo upselling secara live di layar kedua (dual-screen / tablet) dengan desain Liquid Glass 3D.',
+    bullets: [
+      'Mirror pesanan & total otomatis (<10 ms) 100% offline',
+      'Slide promo gambar/video untuk upselling di meja kasir',
+      'Pilih layout Kiri, Kanan, atau Atas + teks berjalan',
+    ],
+  },
+  {
+    slug: 'hris-sdm',
+    icon: Users,
+    title: 'HRIS & Slip Gaji',
+    short: 'Absensi foto selfie di kasir hingga slip gaji otomatis',
+    headline: 'Absensi anti titip absen, langsung jadi slip gaji.',
+    desc: 'Karyawan absen masuk/pulang langsung dari perangkat kasir lengkap dengan foto selfie & jam akurat, lalu rekap telat, lembur, hingga slip gaji otomatis.',
+    bullets: [
+      'Absensi kamera selfie + PIN kasir anti kecurangan',
+      'Hitung keterlambatan, jadwal shift & lembur otomatis',
+      'Cetak slip gaji 1-klik (bulanan, harian, atau per jam)',
+    ],
+  },
+];
+const LITE_PRODUCTS = [
+  ...PRODUCTS.filter((p) => LITE_SLUGS.includes(p.slug)).map((p) =>
+    p.slug === 'loyalty-crm'
+      ? {
+          ...p,
+          title: 'CRM & Marketing Pro',
+          short: 'Segmentasi VIP, Loyalty Poin, Meta Ads CSV & WA Blast',
+          headline: 'Bikin pelanggan balik lagi — lengkap setara ERP mahal.',
+          desc: 'Kelola database pelanggan, segmentasi otomatis (VIP/Loyal/At Risk), analitik kelengkapan profil, promo/bundling/voucher, hingga export CSV Meta Ads.',
+          bullets: [
+            'Segmentasi VIP/Loyal/At Risk + pengingat ulang tahun WA',
+            'Adjustment poin terproteksi PIN Owner + audit riwayat',
+            'Export Bulk CSV Meta Ads + Promo, Bundling & Voucher POS',
+          ],
+        }
+      : p
+  ),
+  ...EXTRA_LITE_MODULES,
+];
 const LITE_SOLUTIONS = SOLUTIONS.filter((s) => !s.slug.includes('mobile') && !s.title.toLowerCase().includes('rider'));
 const DASH_SCREENS = [
   { label: 'Sales Report', img: demoDash },
   { label: 'CRM & Marketing', img: demoCrm },
+  { label: 'Display Pelanggan 3D', img: demoCfd },
   { label: 'PO & Invoice', img: demoInvoice },
+  { label: 'Inventory & HPP', img: featBom },
 ];
 
 const FEATURE_IMAGES: Record<string, string> = {
   'pos-kasir': featPos,
+  'customer-display': demoCfd,
   'bahan-resep': featBom,
-  'loyalty-crm': featLoyalty,
+  'loyalty-crm': demoCrm,
   'back-office': featBack,
+  'hris-sdm': featBack,
   invoice: featInvoice,
   'laporan-keuangan': featFinance,
 };
 
 const TABS = [
   {
-    k: 'Kasir & Operasional',
+    k: 'Kasir & Display 3D',
     items: [
-      ['POS Kasir Touch', 'Transaksi cepat tanpa internet'],
+      ['POS Kasir Touch Offline', 'Transaksi cepat tanpa internet'],
+      ['Customer-Facing Display 3D', 'Layar pelanggan real-time + slide promo'],
       ['Manajemen Meja & QR', 'Denah meja & open bill'],
       ['Split Bill', 'Pisah tagihan per item / nominal'],
-      ['Promo & Voucher', 'Diskon otomatis di kasir'],
       ['Cetak Thermal Bluetooth', 'Struk kasir, label & dapur'],
-      ['Kas & Tutup Shift', 'Rekap X/Z & selisih laci'],
+      ['Kas & Laporan Shift', 'Rekap X/Z, kas masuk/keluar & selisih laci'],
+    ],
+  },
+  {
+    k: 'CRM & Marketing',
+    items: [
+      ['Segmentasi Pelanggan Otomatis', 'VIP, Loyal, At Risk, Dormant & New'],
+      ['Analitik Profil & Drill-Down', 'Klik grafik langsung saring data member'],
+      ['Export Bulk CSV Meta Ads', 'Siap upload Custom Audience iklan FB/IG'],
+      ['Loyalty Poin & PIN Owner', 'Tier member, reward & adjustment PIN Owner'],
+      ['Promo, Bundling & Voucher', 'Diskon otomatis, paket combo & kupon POS'],
+      ['WA Blast & Thank-You Auto', 'Kirim promo & ucapan ultah 1-klik WA'],
     ],
   },
   {
@@ -561,7 +627,7 @@ export const LiteLanding = () => {
                 transition={{ delay: 0.5 }}
                 className="mt-6 text-lg flow-muted max-w-xl"
               >
-                Kasir POS, stok, resep HPP, PO &amp; invoice, akuntansi, hingga HRIS absensi kamera &amp; slip gaji — jalan 100% offline di perangkat Anda, auto-backup <strong>Google Drive</strong> &amp; pantau online via <strong>Looker Studio</strong>.
+                Kasir POS, <strong>Display Pelanggan 3D</strong>, <strong>CRM &amp; Marketing</strong> (Loyalty + Meta Ads CSV), stok &amp; resep HPP, akuntansi, hingga HRIS absensi selfie &amp; slip gaji — jalan 100% offline di perangkat Anda, auto-backup <strong>Google Drive</strong> &amp; pantau online via <strong>Looker Studio</strong>.
               </motion.p>
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -626,9 +692,9 @@ export const LiteLanding = () => {
             <div className="flow-glass rounded-3xl grid grid-cols-2 md:grid-cols-4 divide-x divide-border/60">
               {[
                 ['Rp 0/bln', 'Tanpa langganan selamanya'],
-                ['25+', 'Modul POS, ERP & HRIS'],
+                ['30+', 'Modul POS, ERP, CRM & HRIS'],
                 ['100%', 'Jalan offline tanpa internet'],
-                ['Rp 18 Jt+', 'Total manfaat & hemat biaya'],
+                ['Rp 29,5 Jt+', 'Total manfaat & hemat biaya'],
               ].map(([a, b]) => (
                 <div key={a} className="p-5 text-center">
                   <div className="text-3xl font-extrabold flow-red">{a}</div>
@@ -800,11 +866,18 @@ export const LiteLanding = () => {
           >
             <div className="w-full">
               <MacBook>
-                <img
-                  src={DASH_SCREENS[dashIdx].img}
-                  alt={DASH_SCREENS[dashIdx].label}
-                  className="h-full w-full object-cover object-top"
-                />
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={DASH_SCREENS[dashIdx].label}
+                    src={DASH_SCREENS[dashIdx].img}
+                    alt={DASH_SCREENS[dashIdx].label}
+                    initial={{ opacity: 0, scale: 1.02 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.35 }}
+                    className="h-full w-full object-cover object-top"
+                  />
+                </AnimatePresence>
               </MacBook>
             </div>
             <div className="w-full max-w-md mx-auto">
@@ -1048,6 +1121,10 @@ export const LiteLanding = () => {
             {[
               'Bayar 1x Seumur Hidup (Tanpa Iuran Bulanan)',
               'Jalan 100% Offline Tanpa Internet',
+              'Customer-Facing Display 3D (Layar Pelanggan Real-Time Offline)',
+              'CRM & Marketing Pro (Segmentasi VIP, Loyalty, WA Blast & Meta Ads CSV)',
+              'Promo Otomatis, Paket Bundling & Voucher POS',
+              'Keamanan PIN Owner (Otorisasi Poin & Laporan Shift)',
               'Resep BOM & Kalkulator HPP Otomatis',
               'HRIS Absensi Kamera Selfie & Slip Gaji',
               'Laba Rugi, Neraca & Jurnal Akuntansi',
@@ -1086,21 +1163,24 @@ export const LiteLanding = () => {
                 ))}
               </div>
               <h2 className="text-3xl md:text-5xl font-extrabold pt-2">
-                Total Manfaat Senilai <span className="flow-red">Rp 18.000.000+</span>
+                Total Manfaat Senilai <span className="flow-red">Rp 29.500.000+</span>
               </h2>
               <p className="text-background/70 max-w-xl mx-auto text-sm">
-                Hemat hingga ratusan juta rupiah biaya pengembangan sistem &amp; langganan SaaS selama bertahun-tahun.
+                Hemat puluhan hingga ratusan juta rupiah biaya pengembangan sistem POS, CRM, Display Pelanggan, &amp; langganan SaaS selama bertahun-tahun.
               </p>
             </div>
 
             <div className="rounded-3xl bg-background/5 border border-background/10 p-6 space-y-3 text-sm">
               {[
-                ['Aplikasi Kasir POS Offline + Printer Thermal Bluetooth', 'Rp 3.500.000'],
-                ['Inventory, Bahan Baku, Resep BOM & Kalkulator HPP', 'Rp 3.500.000'],
-                ['Finance & Akuntansi (Laba Rugi, Neraca, Jurnal, PO/Invoice)', 'Rp 4.500.000'],
-                ['HRIS Lengkap (Absen Foto Selfie, Jadwal, Potongan Telat & Slip Gaji)', 'Rp 3.000.000'],
-                ['Auto-Sync Google Drive + Export Excel + Dashboard Looker Studio', 'Rp 2.000.000'],
-                ['Update Sistem Gratis Over-The-Air (OTA)', 'Rp 1.500.000'],
+                ['Aplikasi Kasir POS Offline + Meja QR + Printer Thermal Bluetooth', 'Rp 4.000.000'],
+                ['Customer-Facing Display 3D (Layar Pelanggan Real-Time + Slide Promo)', 'Rp 3.000.000'],
+                ['CRM & Marketing Suite (Segmentasi VIP, Loyalty Poin, PIN Owner, WA Blast & Meta Ads CSV)', 'Rp 4.500.000'],
+                ['Manajemen Promo Otomatis, Paket Bundling & Voucher POS', 'Rp 2.500.000'],
+                ['Inventory, Bahan Baku, Resep BOM & Kalkulator HPP', 'Rp 4.000.000'],
+                ['Finance & Akuntansi (Laba Rugi, Neraca, Jurnal, PO & Invoice)', 'Rp 4.500.000'],
+                ['HRIS Lengkap (Absen Foto Selfie, Jadwal, Potongan Telat & Slip Gaji)', 'Rp 3.500.000'],
+                ['Hybrid Sync Google Drive + Web Owner + Export Excel & Looker Studio', 'Rp 2.000.000'],
+                ['Update Sistem Gratis Over-The-Air (OTA) Selamanya', 'Rp 1.500.000'],
               ].map(([label, val]) => (
                 <div key={label} className="flex items-center justify-between gap-4 border-b border-background/10 pb-2.5">
                   <span className="flex items-center gap-2">
