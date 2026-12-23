@@ -333,6 +333,95 @@ export async function executeLocalRPC(fnName: string, params: Record<string, any
         return { data: true, error: null };
       }
 
+      case 'crm_has_owner_pin': {
+        const stored = localStorage.getItem('flow_crm_owner_pin_v1') || (await localDB.getMeta<string>('flow_crm_owner_pin_v1'));
+        return { data: Boolean(stored), error: null };
+      }
+
+      case 'crm_set_owner_pin': {
+        const pin = String(params._pin || '').trim();
+        if (!/^[0-9]{4,6}$/.test(pin)) {
+          return { data: null, error: { message: 'PIN Owner harus 4–6 digit angka' } };
+        }
+        localStorage.setItem('flow_crm_owner_pin_v1', pin);
+        await localDB.setMeta('flow_crm_owner_pin_v1', pin);
+        return { data: true, error: null };
+      }
+
+      case 'crm_adjust_customer_points': {
+        const storedPin = localStorage.getItem('flow_crm_owner_pin_v1') || (await localDB.getMeta<string>('flow_crm_owner_pin_v1'));
+        if (!storedPin) {
+          return { data: null, error: { message: 'PIN Owner belum diatur' } };
+        }
+        if (String(params._pin || '').trim() !== storedPin) {
+          return { data: null, error: { message: 'PIN Owner salah' } };
+        }
+        const cid = params._customer_id;
+        const delta = Math.trunc(Number(params._delta) || 0);
+        const reason = String(params._reason || 'Adjustment manual').trim();
+        const customers = [...localDB.getTable('customer_users')];
+        const idx = customers.findIndex((c) => c.id === cid);
+        if (idx < 0) return { data: null, error: { message: 'Pelanggan tidak ditemukan' } };
+        const prevPts = Number(customers[idx].points) || 0;
+        const nextPts = Math.max(0, prevPts + delta);
+        customers[idx] = { ...customers[idx], points: nextPts, updated_at: now };
+        await localDB.setTable('customer_users', customers);
+
+        const hist = localDB.getTable('loyalty_points_history');
+        await localDB.setTable('loyalty_points_history', [
+          {
+            id: `lph-${Date.now()}`,
+            tenant_id: DEFAULT_TENANT_ID,
+            customer_id: cid,
+            points_change: delta,
+            balance_after: nextPts,
+            type: delta >= 0 ? 'earn' : 'adjust',
+            description: `Adjustment Owner: ${reason}`,
+            created_at: now,
+          },
+          ...hist,
+        ]);
+        return { data: nextPts, error: null };
+      }
+
+      case 'push_customer_display_state': {
+        const bId = params._branch_id || localDB.getTable('branches')[0]?.id || 'default';
+        const rows = [...localDB.getTable('pos_display_settings')];
+        const idx = rows.findIndex((r) => r.branch_id === bId);
+        if (idx >= 0) {
+          rows[idx] = { ...rows[idx], cfd_live_state: params._state, cfd_updated_at: now };
+        } else {
+          rows.push({ id: `cfd-${bId}`, branch_id: bId, cfd_layout: 'left', cfd_promo_items: [], cfd_live_state: params._state, cfd_updated_at: now });
+        }
+        await localDB.setTable('pos_display_settings', rows, true);
+        return { data: true, error: null };
+      }
+
+      case 'get_customer_display_payload': {
+        const code = String(params._code || '').trim();
+        const rows = localDB.getTable('pos_display_settings');
+        const cfg = (code ? rows.find((r) => r.pairing_code === code) : null) || rows[0] || null;
+        const branch = localDB.getTable('branches').find((b) => b.id === cfg?.branch_id) || localDB.getTable('branches')[0];
+        const tenant = localDB.getTable('tenants')[0];
+        return {
+          data: {
+            branch_id: branch?.id || cfg?.branch_id || 'default',
+            branch_name: branch?.name || 'Outlet Utama',
+            tenant_name: tenant?.name || 'Flow F&B Lite',
+            cfd_layout: cfg?.cfd_layout || 'left',
+            cfd_promo_items: Array.isArray(cfg?.cfd_promo_items) ? cfg.cfd_promo_items : [],
+            cfd_welcome_title: cfg?.cfd_welcome_title || null,
+            cfd_welcome_subtitle: cfg?.cfd_welcome_subtitle || null,
+            cfd_running_text: cfg?.cfd_running_text || null,
+            cfd_live_state: cfg?.cfd_live_state || null,
+            cfd_updated_at: cfg?.cfd_updated_at || null,
+            fallback_video_url: cfg?.video_url || null,
+            fallback_media_items: Array.isArray(cfg?.media_items) ? cfg.media_items : [],
+          },
+          error: null,
+        };
+      }
+
       case 'get_table_qr_info': {
         const branch = localDB.getTable('branches').find((b) => b.id === params._branch_id) || null;
         const table = localDB.getTable('pos_tables').find((t) => t.id === params._table_id || t.table_number === params._table_number) || null;

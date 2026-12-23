@@ -74,6 +74,7 @@ import ProcurementInvoice from "./pages/inventory/ProcurementInvoice";
 import SalesInvoicing from "./pages/invoicing/SalesInvoicing";
 import ModuleAccess from "./pages/settings/ModuleAccess";
 import POSQueueDisplay from "./pages/pos/POSQueueDisplay";
+import POSCustomerDisplay from "./pages/pos/POSCustomerDisplay";
 import POSDashboard from "./pages/pos/POSDashboard";
 import POSSettings from "./pages/pos/POSSettings";
 import POSReportsPage from "./pages/pos/POSReportsPage";
@@ -114,6 +115,18 @@ const App = () => {
   if (path === '/download') return <LiteDownloadPage />;
   if (path === '/panduan') return <LiteGuidePage />;
   if (path === '/landing') return <LiteLanding />;
+  if (path === '/display' || path.startsWith('/display/')) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/display" element={<POSCustomerDisplay />} />
+            <Route path="/display/:code" element={<POSCustomerDisplay />} />
+          </Routes>
+        </AuthProvider>
+      </QueryClientProvider>
+    );
+  }
 
   return (
   <QueryClientProvider client={queryClient}>
@@ -395,6 +408,62 @@ const App = () => {
               <RoleBasedRoute allowedRoles={['ho_admin', 'ho_owner', 'branch_manager', 'sb_branch_manager', 'finance', '1_HO_Admin', '1_HO_Owner', '2_Hub_Branch_Manager', '3_SB_Branch_Manager']}>
                 <ModernLayout>
                   <CRMManagement />
+                </ModernLayout>
+              </RoleBasedRoute>
+            } />
+            <Route path="/crm/customers" element={
+              <RoleBasedRoute allowedRoles={['ho_admin', 'ho_owner', 'branch_manager', 'sb_branch_manager', 'finance', '1_HO_Admin', '1_HO_Owner', '2_Hub_Branch_Manager', '3_SB_Branch_Manager']}>
+                <ModernLayout>
+                  <CRMManagement />
+                </ModernLayout>
+              </RoleBasedRoute>
+            } />
+            <Route path="/crm/segments" element={
+              <RoleBasedRoute allowedRoles={['ho_admin', 'ho_owner', 'branch_manager', 'sb_branch_manager', 'finance', '1_HO_Admin', '1_HO_Owner', '2_Hub_Branch_Manager', '3_SB_Branch_Manager']}>
+                <ModernLayout>
+                  <CRMManagement />
+                </ModernLayout>
+              </RoleBasedRoute>
+            } />
+            <Route path="/crm/points" element={
+              <RoleBasedRoute allowedRoles={['ho_admin', 'ho_owner', 'branch_manager', 'sb_branch_manager', 'finance', '1_HO_Admin', '1_HO_Owner', '2_Hub_Branch_Manager', '3_SB_Branch_Manager']}>
+                <ModernLayout>
+                  <CRMManagement />
+                </ModernLayout>
+              </RoleBasedRoute>
+            } />
+            <Route path="/crm/birthdays" element={
+              <RoleBasedRoute allowedRoles={['ho_admin', 'ho_owner', 'branch_manager', 'sb_branch_manager', 'finance', '1_HO_Admin', '1_HO_Owner', '2_Hub_Branch_Manager', '3_SB_Branch_Manager']}>
+                <ModernLayout>
+                  <CRMManagement />
+                </ModernLayout>
+              </RoleBasedRoute>
+            } />
+            <Route path="/crm/campaigns" element={
+              <RoleBasedRoute allowedRoles={['ho_admin', 'ho_owner', 'branch_manager', 'sb_branch_manager', 'finance', '1_HO_Admin', '1_HO_Owner', '2_Hub_Branch_Manager', '3_SB_Branch_Manager']}>
+                <ModernLayout>
+                  <CRMManagement />
+                </ModernLayout>
+              </RoleBasedRoute>
+            } />
+            <Route path="/crm/loyalty/settings" element={
+              <RoleBasedRoute allowedRoles={['ho_admin', 'branch_manager', '1_HO_Admin', '1_HO_Owner', '1_HO_Staff', '2_Hub_Branch_Manager']}>
+                <ModernLayout>
+                  <LoyaltyManagement />
+                </ModernLayout>
+              </RoleBasedRoute>
+            } />
+            <Route path="/crm/loyalty/tiers" element={
+              <RoleBasedRoute allowedRoles={['ho_admin', 'branch_manager', '1_HO_Admin', '1_HO_Owner', '1_HO_Staff', '2_Hub_Branch_Manager']}>
+                <ModernLayout>
+                  <LoyaltyManagement />
+                </ModernLayout>
+              </RoleBasedRoute>
+            } />
+            <Route path="/crm/loyalty/rewards" element={
+              <RoleBasedRoute allowedRoles={['ho_admin', 'branch_manager', '1_HO_Admin', '1_HO_Owner', '1_HO_Staff', '2_Hub_Branch_Manager']}>
+                <ModernLayout>
+                  <LoyaltyManagement />
                 </ModernLayout>
               </RoleBasedRoute>
             } />

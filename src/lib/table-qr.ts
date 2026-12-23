@@ -1,5 +1,11 @@
 // Smart hybrid table QR: one URL works for app users and walk-in web orders.
-export const PUBLIC_ORIGIN = 'https://flowfnb.flowsstack.com';
+export const PUBLIC_ORIGIN = 'https://liteflowpos.flowsstack.com';
+export const publicOrigin = () => {
+  if (typeof window !== 'undefined' && /^https?:\/\/(?!localhost|127\.0\.0\.1)/.test(window.location.origin)) {
+    return window.location.origin;
+  }
+  return PUBLIC_ORIGIN;
+};
 export const ANDROID_APP_URL = 'https://play.google.com/store/apps/details?id=com.zeger.customer';
 
 export const tableQrUrl = (branchId: string, tableNumber: string) =>

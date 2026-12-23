@@ -10,7 +10,10 @@ import { usePOSPromo } from '@/hooks/usePOSPromo';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { POSSidebar } from '@/components/pos/POSSidebar';
-import { Menu, Wifi, WifiOff, Monitor, Armchair, ShoppingCart, LayoutGrid, QrCode, UserRound, Phone, BarChart3, Tag } from 'lucide-react';
+import { Menu, Wifi, WifiOff, Monitor, MonitorSmartphone, Armchair, ShoppingCart, LayoutGrid, QrCode, UserRound, Phone, BarChart3, Tag, Copy, ExternalLink } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
+import { publicOrigin } from '@/lib/table-qr';
+import { pushCfdStateToDb, type CfdLiveState } from '@/lib/customer-display';
 import { CustomLabelButton } from '@/components/stock/CupStickerPrint';
 import { POSQuickMember } from '@/components/pos/POSQuickMember';
 import { POSReportsDialog } from '@/components/pos/POSReportsDialog';
@@ -62,6 +65,13 @@ const POSMain = () => {
   const promo = usePOSPromo();
 
   const [branchName, setBranchName] = useState('Cabang');
+  const [cfdQrOpen, setCfdQrOpen] = useState(false);
+  const [cfdCode, setCfdCode] = useState('');
+  useEffect(() => {
+    if (!cfdQrOpen || !userProfile?.branch_id) return;
+    (supabase as any).rpc('tv_pairing_code', { _branch_id: userProfile.branch_id, _rotate: false })
+      .then(({ data }: any) => { if (data) setCfdCode(data); });
+  }, [cfdQrOpen, userProfile?.branch_id]);
   const [orderType, setOrderType] = useState(() => getCachedDefaultMode(userProfile?.branch_id || null));
   const defaultModeRef = useRef(orderType);
   useEffect(() => {
@@ -526,6 +536,40 @@ const POSMain = () => {
     ? pendingSplit.splits[splitIndex]?.amount || 0
     : Math.max(0, cart.totals.total - totalPromoDiscount - (redemption?.discount || 0));
 
+  // Real-time local & DB Customer-Facing Display (CFD) mirroring
+  useEffect(() => {
+    const bId = userProfile?.branch_id;
+    if (!bId) return;
+    const liveState: CfdLiveState = {
+      status: receipt ? 'paid' : paymentOpen ? 'paying' : cart.items.length > 0 ? 'ordering' : 'idle',
+      items: cart.items.map((i) => ({
+        line_id: i.line_id,
+        product_name: i.product_name,
+        qty: i.qty,
+        price: i.price,
+        discount_item: i.discount_item || 0,
+        subtotal: Math.max(0, i.price * i.qty - (i.discount_item || 0)),
+        image_url: (i as any).image_url || null,
+        modifiers: i.modifiers,
+        notes: i.notes,
+      })),
+      subtotal: cart.totals.subtotal,
+      discount: cart.totals.discount + totalPromoDiscount + (redemption?.discount || 0),
+      service_charge: cart.totals.serviceCharge || 0,
+      tax: cart.totals.tax || 0,
+      total: Math.max(0, cart.totals.total - totalPromoDiscount - (redemption?.discount || 0)),
+      order_type: orderType,
+      table_number: selectedTable?.table_number || null,
+      customer_name: customerName || null,
+      member_name: member?.name || null,
+      member_points: member?.points ?? null,
+      redemption_name: redemption?.reward_name || null,
+      queue_number: receipt?.queue_number ?? null,
+      updated_at: new Date().toISOString(),
+    };
+    void pushCfdStateToDb(bId, liveState);
+  }, [userProfile?.branch_id, cart.items, cart.totals, totalPromoDiscount, orderType, selectedTable, customerName, member, redemption, paymentOpen, receipt]);
+
   if (shiftLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -580,6 +624,9 @@ const POSMain = () => {
                 <span className="h-2 w-2 rounded-full bg-success ml-1" />{tableCounts.free}
               </span>
             )}
+          </button>
+          <button onClick={() => setCfdQrOpen(true)} className="pos-raised-control h-10 px-2.5 md:px-3 rounded-xl flex items-center gap-1.5 text-sm font-semibold shrink-0" title="Display Pelanggan">
+            <MonitorSmartphone className="h-4 w-4 text-primary" /> <span className="hidden lg:inline">Display</span>
           </button>
           <button onClick={lockPos} className="pos-raised-control h-10 px-2.5 md:px-3 rounded-xl flex items-center gap-1.5 text-sm font-semibold shrink-0" title="Ganti Kasir / Kunci">
             <Lock className="h-4 w-4" /> <span className="hidden lg:inline">{cashier?.name || 'Kunci'}</span>
@@ -806,6 +853,58 @@ const POSMain = () => {
             <DialogTitle>Riwayat Poin {member?.name || ''}</DialogTitle>
           </DialogHeader>
           <PointsHistoryList memberId={member?.id} limit={30} />
+        </DialogContent>
+      </Dialog>
+      <Dialog open={cfdQrOpen} onOpenChange={setCfdQrOpen}>
+        <DialogContent className="max-w-sm rounded-3xl p-6 text-center space-y-4">
+          <DialogHeader>
+            <DialogTitle className="flex items-center justify-center gap-2 text-lg">
+              <MonitorSmartphone className="h-5 w-5 text-primary" /> Display Pelanggan
+            </DialogTitle>
+          </DialogHeader>
+          <p className="text-xs text-muted-foreground">
+            Buka di layar kedua (dual-screen) atau tab baru agar pesanan, total belanja, &amp; slide promo langsung tampil real-time ke pelanggan (100% offline).
+          </p>
+          <div className="flex flex-col items-center gap-3 py-1">
+            {cfdCode ? (
+              <div className="p-3 bg-white rounded-2xl border shadow-sm">
+                <QRCodeSVG value={`${publicOrigin()}/display/${cfdCode}`} size={180} level="M" />
+              </div>
+            ) : null}
+            <div>
+              <p className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
+                Kode Display ({publicOrigin().replace(/^https?:\/\//, '')}/display)
+              </p>
+              <p className="text-2xl font-black tracking-[0.28em] tabular-nums mt-0.5">{cfdCode || '------'}</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const url = `${publicOrigin()}/display/${cfdCode || ''}`;
+                navigator.clipboard?.writeText(url);
+                toast.success('Link Display Pelanggan disalin');
+              }}
+              className="h-10 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-muted"
+            >
+              <Copy className="h-3.5 w-3.5" /> Salin Link
+            </button>
+            <button
+              type="button"
+              onClick={() => window.open(`${window.location.origin}/display/${cfdCode || ''}`, '_blank')}
+              className="h-10 rounded-xl bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center gap-1.5 hover:opacity-90"
+            >
+              <ExternalLink className="h-3.5 w-3.5" /> Buka Display
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => { setCfdQrOpen(false); navigate('/pos/settings?tab=cfd'); }}
+            className="w-full h-9 rounded-xl border text-xs font-semibold text-muted-foreground hover:text-foreground"
+          >
+            Atur Layout &amp; Slide Promo Display →
+          </button>
         </DialogContent>
       </Dialog>
     </>

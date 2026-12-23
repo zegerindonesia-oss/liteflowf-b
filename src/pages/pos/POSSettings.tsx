@@ -6,8 +6,9 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Printer, Tv, Copy, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Printer, Tv, Copy, ExternalLink, MonitorSmartphone } from 'lucide-react';
 import { POSPrinterSettings } from '@/components/pos/POSPrinterSettings';
+import { CustomerDisplaySettings } from '@/components/pos/CustomerDisplaySettings';
 import { cn } from '@/lib/utils';
 import { TvMediaItem, TvMediaType, TV_MEDIA_LABEL, detectMediaType, isDriveFolder } from '@/lib/tv-media';
 import { Plus, Trash2, ArrowUp, RefreshCw } from 'lucide-react';
@@ -16,7 +17,7 @@ import { POSQuickSettings } from '@/components/pos/POSQuickSettings';
 import { UtensilsCrossed, FileText, Wallet, SlidersHorizontal, Globe, ScrollText, Download } from 'lucide-react';
 import { checkForOtaUpdate, downloadAndApplyOtaUpdate, getCurrentAppVersion, getOtaManifestUrl, OtaManifest } from '@/lib/ota-update';
 
-type Tab = 'printer' | 'tv' | 'sync' | 'menu' | 'cetakan' | 'kas' | 'shift' | 'lainnya' | 'bahasa' | 'log' | 'update';
+type Tab = 'printer' | 'cfd' | 'tv' | 'sync' | 'menu' | 'cetakan' | 'kas' | 'shift' | 'lainnya' | 'bahasa' | 'log' | 'update';
 import { POSCashPage } from '@/components/pos/POSCashPage';
 import { POSShiftPage } from '@/components/pos/POSShiftPage';
 import { FileBarChart } from 'lucide-react';
@@ -79,6 +80,7 @@ const POSSettings = () => {
 
   const tabs: { id: Tab; label: string; icon: any }[] = [
     { id: 'printer', label: 'Koneksi Printer', icon: Printer },
+    { id: 'cfd', label: 'Display Pelanggan', icon: MonitorSmartphone },
     { id: 'menu', label: 'Manajemen Menu', icon: UtensilsCrossed },
     { id: 'cetakan', label: 'Pengaturan Cetakan', icon: FileText },
     { id: 'sync', label: 'Sinkronkan Data', icon: RefreshCw },
@@ -150,6 +152,7 @@ const POSSettings = () => {
               <Shortcut title="Pengaturan POS Cabang" desc="Khusus manager / admin pusat" to="/settings/pos-branches" />
             </div>
           )}
+          {tab === 'cfd' && <CustomerDisplaySettings branchId={branchId} userId={userProfile?.id} />}
           {tab === 'bahasa' && (
             <div className="space-y-3"><h2 className="text-lg font-bold">Bahasa</h2>
               {[['id', 'Bahasa Indonesia'], ['en', 'English']].map(([v, l]) => (
