@@ -1,6 +1,6 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  ShoppingCart, Monitor, Tv, LayoutDashboard, Package, Users, BarChart3, Tag, Gift,
+  ShoppingCart, Monitor, MonitorSmartphone, ChefHat, Tv, LayoutDashboard, Package, Users, BarChart3, Tag, Gift,
   Settings, LogOut, Banknote, DoorClosed, Boxes, Headphones, UserCog, Receipt, Printer, FileBarChart,
   Calculator, Cloud, ClipboardList, Store, Wallet,
 } from 'lucide-react';
@@ -61,6 +61,8 @@ export const POSSidebar = ({ collapsed, role, userName, branchName, onCashMoveme
   const items = ([
     { label: 'Dashboard Kasir', icon: BarChart3, path: '/pos/dashboard', levels: all },
     { label: 'Kasir (POS)', icon: ShoppingCart, path: '/pos', levels: all },
+    { label: 'Kitchen Display (KDS)', icon: ChefHat, path: '/pos/kds', levels: all },
+    { label: 'Display Pelanggan', icon: MonitorSmartphone, path: '/pos/settings?tab=cfd', levels: all },
     { label: 'Riwayat Transaksi', icon: Receipt, path: '/pos/transactions', levels: all },
     { label: 'Laporan Penjualan', icon: FileBarChart, path: '/pos/reports', levels: all },
     { label: 'Absensi Karyawan', icon: UserCog, path: '/pos/attendance', levels: all },

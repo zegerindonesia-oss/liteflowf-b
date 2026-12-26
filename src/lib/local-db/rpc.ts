@@ -422,6 +422,64 @@ export async function executeLocalRPC(fnName: string, params: Record<string, any
         };
       }
 
+      case 'kds_pairing_token': {
+        const bId = params._branch_id || localDB.getTable('branches')[0]?.id || 'default';
+        const rows = [...localDB.getTable('pos_display_settings')];
+        const idx = rows.findIndex((r) => r.branch_id === bId);
+        let token = idx >= 0 ? rows[idx].kds_token : '';
+        if (!token || params._rotate) {
+          token = `KDS-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+          if (idx >= 0) rows[idx] = { ...rows[idx], kds_token: token, updated_at: now };
+          else rows.push({ id: `cfd-${bId}`, branch_id: bId, kds_token: token, cfd_layout: 'left', cfd_promo_items: [], updated_at: now });
+          await localDB.setTable('pos_display_settings', rows);
+        }
+        return { data: token, error: null };
+      }
+
+      case 'kds_kiosk_tickets': {
+        const token = String(params._token || '').trim();
+        const rows = localDB.getTable('pos_display_settings');
+        const cfg = (token ? rows.find((r) => r.kds_token === token) : null) || rows[0] || null;
+        const branch = localDB.getTable('branches').find((b) => b.id === cfg?.branch_id) || localDB.getTable('branches')[0];
+        const bId = branch?.id || cfg?.branch_id || 'default';
+        const allTk = localDB.getTable('pos_kds_tickets').filter((t) => !bId || t.branch_id === bId);
+        const allItems = localDB.getTable('pos_kds_ticket_items');
+        const prods = localDB.getTable('products');
+        const catMap = new Map(prods.map((p) => [p.id, p.category || null]));
+        const attach = (t: any) => ({
+          ...t,
+          items: allItems
+            .filter((i) => i.ticket_id === t.id)
+            .map((i) => ({ ...i, category: i.product_id ? catMap.get(i.product_id) ?? null : null })),
+        });
+        const active = allTk
+          .filter((t) => ['queued', 'cooking', 'ready'].includes(t.status))
+          .sort((a, b) => new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime())
+          .map(attach);
+        const since = Date.now() - 2 * 60 * 60 * 1000;
+        const recent = allTk
+          .filter((t) => t.status === 'served' && new Date(t.served_at || t.created_at || 0).getTime() >= since)
+          .sort((a, b) => new Date(b.served_at || 0).getTime() - new Date(a.served_at || 0).getTime())
+          .slice(0, 20)
+          .map(attach);
+        return {
+          data: { branch_id: bId, branch_name: branch?.name || 'Outlet Utama', tickets: active, recent },
+          error: null,
+        };
+      }
+
+      case 'kds_kiosk_update': {
+        const ticketId = params._ticket_id;
+        const status = params._status;
+        const patch: any = { status, updated_at: now };
+        if (status === 'cooking') patch.started_at = now;
+        if (status === 'ready') patch.ready_at = now;
+        if (status === 'served') patch.served_at = now;
+        const updated = localDB.getTable('pos_kds_tickets').map((t) => (t.id === ticketId ? { ...t, ...patch } : t));
+        await localDB.setTable('pos_kds_tickets', updated);
+        return { data: true, error: null };
+      }
+
       case 'get_table_qr_info': {
         const branch = localDB.getTable('branches').find((b) => b.id === params._branch_id) || null;
         const table = localDB.getTable('pos_tables').find((t) => t.id === params._table_id || t.table_number === params._table_number) || null;

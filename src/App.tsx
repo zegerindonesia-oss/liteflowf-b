@@ -115,6 +115,15 @@ const App = () => {
   if (path === '/download') return <LiteDownloadPage />;
   if (path === '/panduan') return <LiteGuidePage />;
   if (path === '/landing') return <LiteLanding />;
+  if (path === '/kds') {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <POSKitchen kiosk />
+        </AuthProvider>
+      </QueryClientProvider>
+    );
+  }
   if (path === '/display' || path.startsWith('/display/')) {
     return (
       <QueryClientProvider client={queryClient}>

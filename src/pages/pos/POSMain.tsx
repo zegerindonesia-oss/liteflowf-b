@@ -10,7 +10,7 @@ import { usePOSPromo } from '@/hooks/usePOSPromo';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { POSSidebar } from '@/components/pos/POSSidebar';
-import { Menu, Wifi, WifiOff, Monitor, MonitorSmartphone, Armchair, ShoppingCart, LayoutGrid, QrCode, UserRound, Phone, BarChart3, Tag, Copy, ExternalLink } from 'lucide-react';
+import { Menu, Wifi, WifiOff, Monitor, MonitorSmartphone, ChefHat, Armchair, ShoppingCart, LayoutGrid, QrCode, UserRound, Phone, BarChart3, Tag, Copy, ExternalLink } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { publicOrigin } from '@/lib/table-qr';
 import { pushCfdStateToDb, type CfdLiveState } from '@/lib/customer-display';
@@ -624,6 +624,9 @@ const POSMain = () => {
                 <span className="h-2 w-2 rounded-full bg-success ml-1" />{tableCounts.free}
               </span>
             )}
+          </button>
+          <button onClick={() => navigate('/pos/kds')} className="pos-raised-control h-10 px-2.5 md:px-3 rounded-xl flex items-center gap-1.5 text-sm font-semibold shrink-0" title="Kitchen Display (KDS)">
+            <ChefHat className="h-4 w-4 text-primary" /> <span className="hidden lg:inline">KDS</span>
           </button>
           <button onClick={() => setCfdQrOpen(true)} className="pos-raised-control h-10 px-2.5 md:px-3 rounded-xl flex items-center gap-1.5 text-sm font-semibold shrink-0" title="Display Pelanggan">
             <MonitorSmartphone className="h-4 w-4 text-primary" /> <span className="hidden lg:inline">Display</span>

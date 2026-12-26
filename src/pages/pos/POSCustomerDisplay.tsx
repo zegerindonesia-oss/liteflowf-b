@@ -3,16 +3,17 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import {
-  type CfdCartItem,
   type CfdDisplayPayload,
   type CfdLiveState,
   type CfdPromoItem,
   cfdChannelName,
+  isCfdPromoActiveNow,
   readCfdLocalState,
   subscribeCfdLocal,
 } from '@/lib/customer-display';
 import { modeLabel } from '@/lib/pos-order-modes';
-import { youtubeId } from '@/lib/tv-media';
+import { gdriveId, youtubeId } from '@/lib/tv-media';
+import { normalizeImageUrl } from '@/lib/image-url';
 import {
   CheckCircle2,
   ChevronRight,
@@ -20,12 +21,12 @@ import {
   Gift,
   Maximize,
   Minimize,
+  Plus,
   ShoppingBag,
   Sparkles,
   Star,
   UserCheck,
   UtensilsCrossed,
-  Wifi,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -68,19 +69,42 @@ const AutoPromoVideo = ({ src, loop, onEnded }: { src: string; loop?: boolean; o
   );
 };
 
-function PromoSlideMedia({ item, active, single, onEnded }: { item: CfdPromoItem; active: boolean; single: boolean; onEnded?: () => void }) {
+function PromoSlideMedia({
+  item,
+  active,
+  single,
+  onEnded,
+}: {
+  item: CfdPromoItem;
+  active: boolean;
+  single: boolean;
+  onEnded?: () => void;
+}) {
   const yt = item.type === 'youtube' ? youtubeId(item.url) : null;
+  const gdId = gdriveId(item.url);
+
   if (item.type === 'image') {
+    const src = normalizeImageUrl(item.url) || item.url;
     return (
       <img
-        src={item.url}
+        src={src}
         alt={item.title || 'Promo'}
         className={cn(
           'h-full w-full object-cover transition-transform duration-[7000ms] ease-out',
-          active ? 'scale-[1.06]' : 'scale-100'
+          active ? 'scale-[1.05]' : 'scale-100'
         )}
       />
     );
+  }
+  if (item.type === 'video' && gdId) {
+    return active ? (
+      <iframe
+        className="h-full w-full pointer-events-none scale-[1.04]"
+        src={`https://drive.google.com/file/d/${gdId}/preview?autoplay=1`}
+        allow="autoplay"
+        title={item.title || 'Promo Video'}
+      />
+    ) : null;
   }
   if (item.type === 'video') {
     return active ? (
@@ -109,20 +133,24 @@ function PromoSlideMedia({ item, active, single, onEnded }: { item: CfdPromoItem
 }
 
 /**
- * Standby Mode: Apple 3D CoverFlow Auto-Slider on Liquid Glass Pearl-Burgundy Stage.
+ * Full-Bleed Edge-to-Edge Apple Crossfade Promo Stage.
+ * Fills 100% of the screen in Standby and 100% of the wide left area during Ordering,
+ * with a soft burgundy-to-transparent gradient blend into the right cart.
  */
-function Apple3DPromoSlider({
+function FullBleedPromoStage({
   items,
   tenantName,
   branchName,
   welcomeTitle,
   welcomeSubtitle,
+  ordering = false,
 }: {
   items: CfdPromoItem[];
   tenantName: string;
   branchName: string;
   welcomeTitle?: string | null;
   welcomeSubtitle?: string | null;
+  ordering?: boolean;
 }) {
   const [idx, setIdx] = useState(0);
   const total = items.length;
@@ -135,286 +163,104 @@ function Apple3DPromoSlider({
   const cur = items[idx % Math.max(total, 1)];
   useEffect(() => {
     if (!cur || total < 2) return;
-    if (cur.type === 'video') return;
-    const sec = Math.max(4, Number(cur.duration || (cur.type === 'image' ? 6 : 30)));
+    const isDirectVideo = cur.type === 'video' && !gdriveId(cur.url);
+    if (isDirectVideo) return;
+    const sec = Math.max(2, Number(cur.duration || (cur.type === 'image' ? 5 : 30)));
     const t = window.setTimeout(next, sec * 1000);
     return () => window.clearTimeout(t);
   }, [cur, total, next]);
 
   if (total === 0) {
     return (
-      <div className="relative h-full w-full flex items-center justify-center p-6 md:p-10 overflow-hidden">
-        <div
-          className="cfd-liquid-card relative w-full max-w-3xl rounded-[2.5rem] p-10 md:p-14 text-center space-y-6"
-        >
+      <div className="relative h-full w-full flex items-center justify-center p-8 bg-gradient-to-br from-[#FDF6F7] via-[#F7E9EC] to-[#EFE0E4]">
+        <div className="cfd-liquid-card relative w-full max-w-xl rounded-[2.5rem] p-10 md:p-14 text-center space-y-5">
           <div className="inline-flex items-center gap-2 rounded-full bg-[#6E0D25]/10 text-[#6E0D25] px-4 py-1.5 text-xs font-bold tracking-widest uppercase">
             <Sparkles className="h-3.5 w-3.5 text-primary" /> {branchName || 'Selamat Datang'}
           </div>
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-[#2B0A12] leading-[1.08]">
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-[#2B0A12] leading-[1.08]">
             {welcomeTitle || tenantName}
           </h1>
-          <p className="text-base md:text-lg text-[#6E4B53] max-w-xl mx-auto font-medium">
-            {welcomeSubtitle || 'Silakan pesan menu favorit Anda — rincian pesanan & total tampil otomatis di layar ini.'}
+          <p className="text-base md:text-lg text-[#6E4B53] max-w-md mx-auto font-medium">
+            {welcomeSubtitle || 'Silakan pesan menu favorit Anda — rincian pesanan tampil otomatis di layar ini.'}
           </p>
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/80 backdrop-blur-md border border-white px-4 py-2 text-xs font-semibold text-[#4A0818] shadow-sm">
-              <Coffee className="h-4 w-4 text-primary" /> Freshly Made to Order
-            </span>
-            <span className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8F112D] to-[#5A081E] px-4 py-2 text-xs font-semibold text-white shadow-md shadow-[#5A081E]/25">
-              <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" /> Kumpulkan Poin Member
-            </span>
-          </div>
         </div>
       </div>
     );
   }
 
-  const prevIdx = (idx - 1 + total) % total;
-  const nextIdx = (idx + 1) % total;
+  const activeIdx = idx % total;
 
   return (
-    <div className="relative h-full w-full flex flex-col items-center justify-center px-4 py-5 md:px-10 md:py-7 overflow-hidden">
-      <div
-        className="relative w-full max-w-6xl flex-1 min-h-0 flex items-center justify-center"
-        style={{ perspective: '1600px' }}
-      >
-        {total > 1 && (
+    <div className="relative h-full w-full overflow-hidden bg-[#1D050B]">
+      {/* Smooth Apple Crossfade Slides */}
+      {items.map((item, i) => {
+        const isActive = i === activeIdx;
+        return (
           <div
-            onClick={() => setIdx(prevIdx)}
-            className="hidden md:block absolute left-2 lg:left-6 w-[38%] h-[76%] rounded-[2rem] overflow-hidden border-[5px] border-white/90 bg-white cursor-pointer transition-all duration-700 ease-out opacity-75 hover:opacity-90"
+            key={`${item.url}-${i}`}
+            className="absolute inset-0 transition-opacity duration-700 ease-out"
             style={{
-              transform: 'translateX(-6%) rotateY(22deg) scale(0.86)',
-              boxShadow: '0 26px 60px -18px rgba(74, 8, 24, 0.22)',
-              zIndex: 5,
+              opacity: isActive ? 1 : 0,
+              zIndex: isActive ? 10 : 1,
+              pointerEvents: isActive ? 'auto' : 'none',
             }}
           >
-            <PromoSlideMedia item={items[prevIdx]} active={false} single={false} />
-            <div className="absolute inset-0 bg-[#FDF5F5]/20 backdrop-blur-[1px]" />
+            <PromoSlideMedia item={item} active={isActive} single={total < 2} onEnded={next} />
           </div>
-        )}
+        );
+      })}
 
-        {total > 2 && (
-          <div
-            onClick={() => setIdx(nextIdx)}
-            className="hidden md:block absolute right-2 lg:right-6 w-[38%] h-[76%] rounded-[2rem] overflow-hidden border-[5px] border-white/90 bg-white cursor-pointer transition-all duration-700 ease-out opacity-75 hover:opacity-90"
-            style={{
-              transform: 'translateX(6%) rotateY(-22deg) scale(0.86)',
-              boxShadow: '0 26px 60px -18px rgba(74, 8, 24, 0.22)',
-              zIndex: 5,
-            }}
-          >
-            <PromoSlideMedia item={items[nextIdx]} active={false} single={false} />
-            <div className="absolute inset-0 bg-[#FDF5F5]/20 backdrop-blur-[1px]" />
-          </div>
-        )}
+      {/* Soft cinematic gradient overlays (bottom legibility + right blend into cart) */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#24040C]/75 via-[#24040C]/25 to-transparent z-20" />
+      {ordering && (
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-36 bg-gradient-to-l from-[#2A040E]/55 via-[#2A040E]/18 to-transparent z-20" />
+      )}
 
-        <div
-          key={`${idx}-${cur.url}`}
-          className="relative w-full md:w-[70%] lg:w-[66%] h-[92%] rounded-[2.25rem] overflow-hidden border-[6px] border-white/95 bg-white transition-all duration-700 ease-out animate-[cfdCardEnter_520ms_cubic-bezier(0.22,1,0.36,1)]"
-          style={{
-            boxShadow:
-              '0 38px 90px -20px rgba(74, 8, 24, 0.28), 0 12px 32px -12px rgba(217, 30, 42, 0.18)',
-            zIndex: 20,
-          }}
-        >
-          <PromoSlideMedia item={cur} active single={total < 2} onEnded={next} />
-
-          {(cur.title || cur.subtitle || cur.price_label) && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#2A040E]/85 via-[#4A0818]/30 to-transparent" />
-          )}
-
-          {cur.badge && (
-            <div className="absolute top-5 left-5 z-10 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-[#6E0D25] text-white px-4 py-1.5 text-xs font-bold tracking-wider uppercase shadow-lg">
-              <Sparkles className="h-3.5 w-3.5" /> {cur.badge}
-            </div>
-          )}
-
-          {(cur.title || cur.subtitle || cur.price_label) && (
-            <div className="absolute inset-x-6 bottom-6 z-10 flex items-end justify-between gap-4">
-              <div className="min-w-0">
-                {cur.title && (
-                  <h2 className="text-2xl md:text-4xl font-bold text-white drop-shadow-md leading-tight">
-                    {cur.title}
-                  </h2>
-                )}
-                {cur.subtitle && (
-                  <p className="text-sm md:text-base text-white/90 mt-1 drop-shadow">
-                    {cur.subtitle}
-                  </p>
-                )}
-              </div>
+      {/* Floating Apple caption pill & slide indicators at bottom-left */}
+      <div className="absolute inset-x-6 bottom-6 z-30 flex items-end justify-between gap-4">
+        <div className="space-y-2.5 max-w-[75%]">
+          {(cur?.title || cur?.price_label) && (
+            <div className="inline-flex flex-wrap items-center gap-2.5">
+              {cur.title && (
+                <div className="rounded-full bg-white/92 backdrop-blur-xl px-5 py-2.5 text-sm md:text-base font-bold text-[#2B0A12] shadow-xl">
+                  {cur.title}
+                </div>
+              )}
               {cur.price_label && (
-                <div className="shrink-0 rounded-full bg-white/95 backdrop-blur-md text-[#4A0818] font-bold pos-number px-5 py-2.5 text-lg md:text-2xl shadow-2xl">
+                <div className="rounded-full bg-gradient-to-r from-[#8A102E] to-[#5C091F] text-white px-5 py-2.5 text-sm md:text-base font-bold pos-number shadow-xl border border-white/25">
                   {cur.price_label}
                 </div>
               )}
             </div>
           )}
-        </div>
-      </div>
 
-      {total > 1 && (
-        <div className="shrink-0 mt-4 flex items-center gap-2 rounded-full bg-white/75 backdrop-blur-xl border border-white px-3.5 py-2 shadow-md">
-          {items.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => setIdx(i)}
-              aria-label={`Slide ${i + 1}`}
-              className={cn(
-                'h-2 rounded-full transition-all duration-300',
-                i === idx % total ? 'w-7 bg-[#6E0D25]' : 'w-2 bg-[#6E0D25]/25 hover:bg-[#6E0D25]/45'
-              )}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/**
- * Left Panel during Ordering:
- * Fanned / Stacked 3D Menu Photo Cards inside a Liquid Glass blush-pearl container.
- */
-function StackedMenuCards({
-  items,
-  promos,
-}: {
-  items: CfdCartItem[];
-  promos: CfdPromoItem[];
-}) {
-  const visible = useMemo(() => items.slice(-4), [items]);
-  const [promoIdx, setPromoIdx] = useState(0);
-  useEffect(() => {
-    if (promos.length < 2) return;
-    const t = window.setInterval(() => setPromoIdx((i) => (i + 1) % promos.length), 6000);
-    return () => window.clearInterval(t);
-  }, [promos.length]);
-  const activePromo = promos[promoIdx % Math.max(promos.length, 1)];
-
-  const getCardStyle = (indexInVisible: number, count: number): React.CSSProperties => {
-    if (count === 1) {
-      return { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', zIndex: 30 };
-    }
-    const fromFront = count - 1 - indexInVisible;
-    if (fromFront === 0) return { transform: 'translate(0px, 14px) rotate(0deg) scale(1)', zIndex: 30 };
-    if (fromFront === 1) return { transform: 'translate(-82px, -16px) rotate(-10deg) scale(0.92)', zIndex: 20 };
-    if (fromFront === 2) return { transform: 'translate(84px, -10px) rotate(9deg) scale(0.90)', zIndex: 15 };
-    return { transform: 'translate(-28px, -30px) rotate(-4deg) scale(0.84)', zIndex: 10 };
-  };
-
-  return (
-    <div className="h-full min-h-0 flex flex-col justify-between gap-3 p-4 md:p-6">
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-center relative">
-        {/* Soft crimson + burgundy liquid aura */}
-        <div className="pointer-events-none absolute h-80 w-80 rounded-full bg-gradient-to-tr from-[#8F112D]/20 via-primary/15 to-rose-200/30 blur-3xl" />
-
-        <div className="relative w-[310px] h-[380px] sm:w-[360px] sm:h-[435px] lg:w-[420px] lg:h-[500px] xl:w-[460px] xl:h-[545px] max-h-[62vh] flex items-center justify-center">
-          {visible.map((it, idx) => {
-            const isFront = idx === visible.length - 1;
-            return (
-              <div
-                key={it.line_id || `${it.product_name}-${idx}`}
-                style={{
-                  ...getCardStyle(idx, visible.length),
-                  boxShadow: isFront
-                    ? '0 30px 64px -16px rgba(74, 8, 24, 0.28), 0 10px 26px -10px rgba(217, 30, 42, 0.2)'
-                    : '0 18px 40px -14px rgba(74, 8, 24, 0.20)',
-                }}
-                className={cn(
-                  'absolute inset-0 rounded-[32px] border-[6px] border-white bg-white overflow-hidden transition-all duration-500 ease-out',
-                  isFront && 'animate-[cfdStackPop_420ms_cubic-bezier(0.22,1,0.36,1)]'
-                )}
-              >
-                {it.image_url ? (
-                  <img
-                    src={it.image_url}
-                    alt={it.product_name}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="h-full w-full bg-gradient-to-br from-[#FFF4F3] via-white to-[#FDE8EA] flex flex-col items-center justify-center p-6 text-center">
-                    <div className="h-20 w-20 rounded-3xl bg-[#6E0D25]/10 text-[#6E0D25] flex items-center justify-center mb-3 shadow-inner">
-                      <Coffee className="h-10 w-10" />
-                    </div>
-                    <p className="font-bold text-[#3D0614] text-lg leading-snug line-clamp-3">
-                      {it.product_name}
-                    </p>
-                  </div>
-                )}
-
-                {isFront && (
-                  <>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#2B040E]/85 via-[#4A0818]/35 to-transparent" />
-                    <div className="absolute top-3.5 right-3.5 rounded-full bg-gradient-to-r from-primary to-[#6E0D25] text-white px-3.5 py-1 text-xs font-bold pos-number shadow-lg">
-                      {it.qty}×
-                    </div>
-                    <div className="absolute inset-x-4 bottom-4 text-white">
-                      <h3 className="font-bold text-lg md:text-xl leading-tight drop-shadow line-clamp-2">
-                        {it.product_name}
-                      </h3>
-                      {it.modifiers && it.modifiers.length > 0 && (
-                        <p className="text-xs text-rose-100/90 mt-0.5 truncate">
-                          {it.modifiers.join(' · ')}
-                        </p>
-                      )}
-                      <p className="text-sm font-bold pos-number text-white mt-1">
-                        {fmtRp(it.subtotal)}
-                      </p>
-                    </div>
-                  </>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Liquid glass item counter pill */}
-        <div className="mt-8 inline-flex items-center gap-2 rounded-full bg-white/80 backdrop-blur-xl border border-white px-4 py-1.5 text-xs font-semibold text-[#5A081E] shadow-sm">
-          <span className="h-2 w-2 rounded-full bg-primary" />
-          {items.length} menu dipilih · <span className="pos-number font-bold">{items.reduce((s, i) => s + i.qty, 0)} item</span>
-        </div>
-      </div>
-
-      {/* Liquid Glass Upsell Strip */}
-      {activePromo && (
-        <div className="shrink-0 rounded-2xl bg-white/80 backdrop-blur-xl border border-white p-2.5 flex items-center gap-3 shadow-sm">
-          <div className="h-14 w-14 rounded-xl overflow-hidden bg-rose-50 shrink-0">
-            {activePromo.type === 'image' ? (
-              <img src={activePromo.url} alt={activePromo.title || 'Promo'} className="h-full w-full object-cover" />
-            ) : (
-              <div className="h-full w-full bg-[#6E0D25]/10 text-[#6E0D25] flex items-center justify-center">
-                <Sparkles className="h-6 w-6" />
-              </div>
-            )}
-          </div>
-          <div className="min-w-0 flex-1">
-            <span className="inline-block rounded-full bg-[#6E0D25]/10 text-[#6E0D25] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
-              {activePromo.badge || 'REKOMENDASI'}
-            </span>
-            <p className="font-semibold text-sm text-[#2B0A12] truncate mt-0.5">
-              {activePromo.title || 'Tambah menu promo spesial hari ini!'}
-            </p>
-            {activePromo.subtitle && (
-              <p className="text-xs text-[#7D5861] truncate">{activePromo.subtitle}</p>
-            )}
-          </div>
-          {activePromo.price_label && (
-            <span className="shrink-0 rounded-full bg-gradient-to-r from-primary to-[#6E0D25] text-white px-3.5 py-1.5 text-xs font-bold pos-number shadow-sm">
-              {activePromo.price_label}
-            </span>
+          {total > 1 && (
+            <div className="flex items-center gap-2">
+              {items.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setIdx(i)}
+                  aria-label={`Banner ${i + 1}`}
+                  className={cn(
+                    'h-2 rounded-full transition-all duration-500 ease-out shadow-sm',
+                    i === activeIdx ? 'w-8 bg-white' : 'w-2 bg-white/45 hover:bg-white/75'
+                  )}
+                />
+              ))}
+            </div>
           )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
 
 /**
- * Customer-Facing Display (CFD / Display Pelanggan)
- * - Uses exact POS Kasir typography (`pos-canvas` → Manrope body + Sora headings & `pos-number`)
- * - Liquid Glass surfaces with rich Burgundy & Crimson Red accents
+ * Full-Screen Customer-Facing Display (CFD / Display Pelanggan)
+ * - No header / no footer — only a minimal floating date & time pill at top-left
+ * - Left (and Standby): Large Apple 3-Card Spatial Promo Carousel filtered by real-time Jakarta schedule
+ * - Right (when ordering): Sculpted Burgundy Liquid-Glass Cart
  */
 export default function POSCustomerDisplay() {
   const { userProfile } = useAuth();
@@ -538,10 +384,12 @@ export default function POSCustomerDisplay() {
     }
   };
 
+  // Re-evaluate scheduled promos every minute
+  const minuteBucket = Math.floor(now.getTime() / 60000);
   const promoSlides: CfdPromoItem[] = useMemo(() => {
     if (!config) return [];
     if (Array.isArray(config.cfd_promo_items) && config.cfd_promo_items.length > 0) {
-      return config.cfd_promo_items;
+      return config.cfd_promo_items.filter((item) => isCfdPromoActiveNow(item, now));
     }
     if (Array.isArray(config.fallback_media_items) && config.fallback_media_items.length > 0) {
       return config.fallback_media_items
@@ -549,19 +397,26 @@ export default function POSCustomerDisplay() {
         .map((m) => ({
           type: m.type === 'image' ? 'image' : m.type === 'video' ? 'video' : 'youtube',
           url: m.url,
-          duration: m.duration || 6,
+          duration: m.duration || 5,
         }));
     }
     if (config.fallback_video_url) {
       return [{ type: youtubeId(config.fallback_video_url) ? 'youtube' : 'video', url: config.fallback_video_url }];
     }
     return [];
-  }, [config]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config, minuteBucket]);
 
   if (!branchId) {
     const press = (d: string) => setCodeInput((v) => (d === '⌫' ? v.slice(0, -1) : (v + d).slice(0, 6)));
     return (
-      <div className="pos-canvas min-h-screen flex items-center justify-center p-6" style={{ background: 'radial-gradient(60% 50% at 15% 10%, rgba(143,17,45,0.12), transparent 70%), radial-gradient(50% 50% at 85% 90%, rgba(217,30,42,0.10), transparent 70%), #FBF5F6' }}>
+      <div
+        className="pos-canvas min-h-screen flex items-center justify-center p-6"
+        style={{
+          background:
+            'radial-gradient(60% 50% at 15% 10%, rgba(143,17,45,0.12), transparent 70%), radial-gradient(50% 50% at 85% 90%, rgba(217,30,42,0.10), transparent 70%), #FBF5F6',
+        }}
+      >
         <div
           className="w-full max-w-md rounded-[2rem] bg-white/80 backdrop-blur-2xl border border-white p-8 text-center space-y-5"
           style={{ boxShadow: '0 24px 60px -18px rgba(74, 8, 24, 0.16), inset 0 1px 0 rgba(255,255,255,0.95)' }}
@@ -608,7 +463,6 @@ export default function POSCustomerDisplay() {
 
   const tenantName = config?.tenant_name || 'Flow F&B';
   const branchName = config?.branch_name || '';
-  const runningText = config?.cfd_running_text || '';
   const items = live?.items || [];
   const totalQty = items.reduce((s, i) => s + i.qty, 0);
   const isPaid = live?.status === 'paid';
@@ -616,7 +470,7 @@ export default function POSCustomerDisplay() {
   const timeStr = now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' });
   const dateStr = now.toLocaleDateString('id-ID', {
     timeZone: 'Asia/Jakarta',
-    weekday: 'long',
+    weekday: 'short',
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -627,12 +481,12 @@ export default function POSCustomerDisplay() {
       className="pos-canvas relative isolate h-[100dvh] w-screen overflow-hidden flex flex-col select-none"
       style={{
         background:
-          'radial-gradient(48% 46% at 8% 12%, rgba(217, 30, 42, 0.12), transparent 72%), radial-gradient(46% 50% at 92% 88%, rgba(106, 11, 36, 0.16), transparent 72%), linear-gradient(155deg, #FDF8F8 0%, #F7EFF1 55%, #F4E9EC 100%)',
+          'radial-gradient(48% 46% at 8% 12%, rgba(217, 30, 42, 0.10), transparent 72%), radial-gradient(46% 50% at 92% 88%, rgba(106, 11, 36, 0.14), transparent 72%), linear-gradient(155deg, #FDF8F8 0%, #F7EFF1 55%, #F4E9EC 100%)',
       }}
     >
       <style>{`
         .cfd-liquid-card {
-          background: linear-gradient(145deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 248, 249, 0.56) 100%);
+          background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 248, 249, 0.58) 100%);
           backdrop-filter: blur(28px) saturate(175%);
           -webkit-backdrop-filter: blur(28px) saturate(175%);
           border: 1.5px solid rgba(255, 255, 255, 0.88);
@@ -656,81 +510,38 @@ export default function POSCustomerDisplay() {
           0% { opacity: 0.4; transform: scale(0.95) translateY(8px); }
           100% { opacity: 1; transform: scale(1) translateY(0); }
         }
-        @keyframes cfdStackPop {
-          0% { opacity: 0; transform: translateY(28px) scale(0.92); }
-          100% { opacity: 1; transform: translateY(14px) scale(1); }
-        }
       `}</style>
 
-      {/* Hidden SVG clipPaths for silky-smooth organic notches ("lekukan") matching reference */}
+      {/* Hidden SVG clipPaths for sculpted organic notches */}
       <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
         <defs>
-          {/* Top-center concave dip for the burgundy cart body */}
           <clipPath id="cfd-burgundy-curve" clipPathUnits="objectBoundingBox">
             <path d="M 0,0.055 Q 0,0 0.075,0 L 0.30,0 C 0.36,0 0.37,0.034 0.43,0.034 L 0.57,0.034 C 0.63,0.034 0.64,0 0.70,0 L 0.925,0 Q 1,0 1,0.055 L 1,0.945 Q 1,1 0.925,1 L 0.075,1 Q 0,1 0,0.945 Z" />
           </clipPath>
-          {/* Top & bottom concave notches for the blush-cream total card */}
           <clipPath id="cfd-blush-curve" clipPathUnits="objectBoundingBox">
             <path d="M 0,0.16 Q 0,0 0.09,0 L 0.28,0 C 0.35,0 0.36,0.10 0.43,0.10 L 0.57,0.10 C 0.64,0.10 0.65,0 0.72,0 L 0.91,0 Q 1,0 1,0.16 L 1,0.84 Q 1,1 0.91,1 L 0.72,1 C 0.65,1 0.64,0.90 0.57,0.90 L 0.43,0.90 C 0.36,0.90 0.35,1 0.28,1 L 0.09,1 Q 0,1 0,0.84 Z" />
           </clipPath>
         </defs>
       </svg>
 
-      {/* Ambient decorative liquid blobs */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-24 -left-20 h-96 w-96 rounded-full bg-primary/10 blur-3xl" />
-        <div className="absolute -bottom-24 right-1/3 h-80 w-80 rounded-full bg-[#6E0D25]/12 blur-3xl" />
+      {/* Minimal Floating Date & Time Pill Only (Full-Screen, No Header/Footer) */}
+      <div className="fixed top-3 left-4 z-40 flex items-center gap-2 rounded-full bg-white/75 backdrop-blur-xl border border-white/90 px-3.5 py-1.5 shadow-sm">
+        <span className={cn('h-1.5 w-1.5 rounded-full', connected ? 'bg-emerald-500' : 'bg-amber-500')} />
+        <span className="text-[11px] font-semibold text-[#5A081E]">{dateStr}</span>
+        <span className="text-[#6E0D25]/30">·</span>
+        <span className="text-xs font-bold pos-number text-[#2B0A12]">{timeStr}</span>
+        <button
+          onClick={toggleFullscreen}
+          className="ml-1 h-5 w-5 rounded-full hover:bg-[#6E0D25]/10 text-[#5A081E] flex items-center justify-center transition"
+          title={isFullscreen ? 'Keluar layar penuh' : 'Layar penuh'}
+        >
+          {isFullscreen ? <Minimize className="h-3 w-3" /> : <Maximize className="h-3 w-3" />}
+        </button>
       </div>
 
-      {/* Liquid Glass Top Header */}
-      <header className="shrink-0 mx-3 md:mx-5 mt-3 h-14 px-4 md:px-6 rounded-2xl cfd-liquid-card flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary to-[#6E0D25] text-white font-bold pos-number text-sm flex items-center justify-center shadow-md shadow-[#6E0D25]/25 shrink-0">
-            {tenantName.charAt(0).toUpperCase()}
-          </span>
-          <div className="min-w-0 leading-tight">
-            <div className="flex items-center gap-2">
-              <h2 className="text-base md:text-lg font-bold tracking-tight text-[#2B0A12] truncate">
-                {tenantName}
-              </h2>
-              {branchName && (
-                <span className="hidden sm:inline text-xs font-medium text-[#7D5861] truncate">
-                  · {branchName}
-                </span>
-              )}
-            </div>
-            {(live?.member_name || live?.customer_name) && isOrdering && (
-              <p className="text-[11px] font-semibold text-[#8F112D] truncate">
-                Halo, {live.member_name || live.customer_name} — selamat menikmati!
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 shrink-0">
-          <span className="hidden md:inline-flex items-center gap-1.5 rounded-full bg-white/75 border border-white px-3 py-1 text-[11px] font-semibold text-[#5A081E] shadow-sm">
-            <span className={cn('h-2 w-2 rounded-full', connected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500')} />
-            <Wifi className="h-3 w-3" />
-            {connected ? 'Live' : 'Sync'}
-          </span>
-          <div className="text-right leading-tight">
-            <p className="text-sm md:text-base font-bold pos-number text-[#2B0A12]">{timeStr}</p>
-            <p className="text-[10px] font-medium text-[#7D5861] hidden sm:block">{dateStr}</p>
-          </div>
-          <button
-            onClick={toggleFullscreen}
-            className="h-9 w-9 rounded-xl bg-white/80 hover:bg-white border border-white text-[#5A081E] flex items-center justify-center shadow-sm transition"
-            title={isFullscreen ? 'Keluar layar penuh' : 'Layar penuh'}
-          >
-            {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
-          </button>
-        </div>
-      </header>
-
-      {/* Main Stage */}
+      {/* Full-Screen Main Stage */}
       <main className="flex-1 min-h-0 relative overflow-hidden">
         {isPaid ? (
-          /* Celebratory Burgundy & Liquid Glass Thank-You Card */
           <div className="h-full w-full flex items-center justify-center p-6">
             <div className="cfd-liquid-card max-w-lg w-full rounded-[2.5rem] p-8 md:p-10 text-center space-y-5 animate-[cfdCardEnter_420ms_ease-out]">
               <div className="mx-auto h-20 w-20 rounded-full bg-emerald-500/15 border-2 border-emerald-500/40 flex items-center justify-center">
@@ -766,8 +577,8 @@ export default function POSCustomerDisplay() {
             </div>
           </div>
         ) : !isOrdering ? (
-          /* Standby Mode: Apple 3D Auto-Slider */
-          <Apple3DPromoSlider
+          /* Full-Screen Standby Mode: 100% Edge-to-Edge Promo */
+          <FullBleedPromoStage
             items={promoSlides}
             tenantName={tenantName}
             branchName={branchName}
@@ -775,15 +586,23 @@ export default function POSCustomerDisplay() {
             welcomeSubtitle={config?.cfd_welcome_subtitle}
           />
         ) : (
-          /* Ordering Mode: Left Liquid Glass 3D Stacked Cards + Right Burgundy Liquid Glass Cart & Blush Summary */
-          <div className="h-full p-3 md:p-5 grid grid-cols-1 md:grid-cols-[1.05fr_1fr] gap-4 md:gap-5 max-w-[1440px] mx-auto">
-            {/* LEFT: Liquid Glass 3D Stacked Menu Photo Cards */}
-            <section className="hidden md:flex flex-col min-h-0 rounded-[2.25rem] cfd-liquid-card overflow-hidden">
-              <StackedMenuCards items={items} promos={promoSlides} />
+          /* Ordering Mode: Wide Full-Bleed Promo Left (~68-75%) + Sleek Narrower Burgundy Cart Right */
+          <div className="h-full w-full grid grid-cols-1 md:grid-cols-[1fr_370px] lg:grid-cols-[1fr_400px] xl:grid-cols-[1fr_420px]">
+            {/* LEFT: Full-Page Edge-to-Edge Scheduled Promo with Soft Gradient Blend */}
+            <section className="hidden md:block relative h-full min-h-0 overflow-hidden">
+              <FullBleedPromoStage
+                items={promoSlides}
+                tenantName={tenantName}
+                branchName={branchName}
+                welcomeTitle={config?.cfd_welcome_title}
+                welcomeSubtitle={config?.cfd_welcome_subtitle}
+                ordering
+              />
             </section>
 
-            {/* RIGHT: Sculpted White Liquid-Glass Outer Frame + Curved Burgundy Body (Exact Reference Silhouette) */}
-            <section className="h-full min-h-0 rounded-[2.6rem] cfd-liquid-card p-2.5 md:p-3 flex flex-col overflow-hidden">
+            {/* RIGHT: Sleek Narrower Sculpted White Liquid-Glass Frame + Curved Burgundy Cart */}
+            <div className="h-full min-h-0 p-2.5 md:p-3 bg-gradient-to-b from-[#F8EEF0] to-[#F2E4E8]">
+            <section className="h-full min-h-0 rounded-[2.25rem] cfd-liquid-card p-2 md:p-2.5 flex flex-col overflow-hidden">
               {/* Upper Clean White Shelf: Greeting + Badges + Cart Count */}
               <div className="shrink-0 px-3.5 pt-2 pb-2.5 space-y-2">
                 <div className="flex items-start justify-between gap-3">
@@ -795,7 +614,6 @@ export default function POSCustomerDisplay() {
                       {CHEERFUL_GREETINGS[greetingIdx](formatCustomerCallout(live?.member_name || live?.customer_name))}
                     </p>
                   </div>
-                  {/* Warm Peach-Cream Circular Count Badge (Exact Reference) */}
                   <div className="h-10 min-w-10 px-2.5 rounded-full bg-[#FFE2C8] text-[#4A0818] font-bold pos-number text-sm flex items-center justify-center shadow-sm shrink-0">
                     {totalQty}
                   </div>
@@ -833,17 +651,16 @@ export default function POSCustomerDisplay() {
                 </div>
               </div>
 
-              {/* Subtle pill handle sitting right above the sculpted burgundy dip */}
+              {/* Subtle pill handle */}
               <div className="shrink-0 flex justify-center -mb-2.5 z-10 pointer-events-none">
                 <span className="h-1 w-11 rounded-full bg-[#6E0D25]/20" />
               </div>
 
-              {/* Sculpted Burgundy Liquid-Glass Cart Body (with curved top-center dip!) */}
+              {/* Sculpted Burgundy Liquid-Glass Cart Body */}
               <div
                 className="flex-1 min-h-0 cfd-burgundy-glass text-white flex flex-col overflow-hidden px-5 pt-7 pb-4 gap-3.5"
                 style={{ clipPath: 'url(#cfd-burgundy-curve)' }}
               >
-                {/* Borderless Floating Item List (Circular Thumb + Text + White Pill Price) */}
                 <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-3">
                   {items.map((it, idx) => {
                     const isNewest = idx === items.length - 1;
@@ -855,7 +672,6 @@ export default function POSCustomerDisplay() {
                           isNewest && 'bg-white/[0.08]'
                         )}
                       >
-                        {/* Glowing circular thumbnail */}
                         <div className="h-12 w-12 rounded-full overflow-hidden bg-white/20 ring-2 ring-white/25 shadow-md shrink-0">
                           {it.image_url ? (
                             <img src={it.image_url} alt={it.product_name} className="h-full w-full object-cover" />
@@ -865,8 +681,6 @@ export default function POSCustomerDisplay() {
                             </div>
                           )}
                         </div>
-
-                        {/* Name + modifiers + qty */}
                         <div className="flex-1 min-w-0">
                           <p className="font-semibold text-sm md:text-[15px] text-white leading-snug truncate">
                             {it.product_name}
@@ -882,8 +696,6 @@ export default function POSCustomerDisplay() {
                             </p>
                           )}
                         </div>
-
-                        {/* Crisp White Pill Price Badge */}
                         <div className="shrink-0 rounded-full bg-white text-[#4A0818] px-3.5 py-1 text-xs md:text-sm font-bold pos-number shadow-md">
                           {fmtRp(it.subtotal)}
                         </div>
@@ -892,7 +704,7 @@ export default function POSCustomerDisplay() {
                   })}
                 </div>
 
-                {/* Sculpted Blush-Cream Total Card (with top & bottom organic inward notches!) */}
+                {/* Sculpted Blush-Cream Total Card */}
                 <div
                   className="shrink-0 cfd-blush-summary px-6 py-5 text-[#3D0614] space-y-2.5"
                   style={{ clipPath: 'url(#cfd-blush-curve)' }}
@@ -940,7 +752,7 @@ export default function POSCustomerDisplay() {
                   </div>
                 </div>
 
-                {/* Bottom Floating Pure-White Pill Bar (Exact Reference "Make Payment >>>") */}
+                {/* Bottom Floating Pure-White Pill Bar */}
                 <div className="shrink-0 rounded-full bg-white pl-5 pr-2 py-2 flex items-center justify-between gap-3 shadow-xl">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
@@ -964,19 +776,10 @@ export default function POSCustomerDisplay() {
                 </div>
               </div>
             </section>
+            </div>
           </div>
         )}
       </main>
-
-      {/* Bottom Running Promo Ticker (Rich Burgundy-Crimson Gradient) */}
-      {runningText && (
-        <footer
-          className="shrink-0 h-9 text-white flex items-center overflow-hidden px-4"
-          style={{ background: 'linear-gradient(90deg, #5A081E 0%, #B91C1C 50%, #5A081E 100%)' }}
-        >
-          <p className="tv-marquee whitespace-nowrap text-xs md:text-sm font-semibold tracking-wide">{runningText}</p>
-        </footer>
-      )}
     </div>
   );
 }

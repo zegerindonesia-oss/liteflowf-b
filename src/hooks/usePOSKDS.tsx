@@ -121,6 +121,26 @@ export const usePOSKDS = (branchId: string | null, kioskToken?: string | null) =
   }, [kioskToken, fetchTickets]);
 
   useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'flow_kds_ping') fetchTickets();
+    };
+    window.addEventListener('storage', onStorage);
+    let bc: BroadcastChannel | null = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        bc = new BroadcastChannel('flow_kds_sync');
+        bc.onmessage = () => fetchTickets();
+      }
+    } catch {
+      bc = null;
+    }
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      try { bc?.close(); } catch {}
+    };
+  }, [fetchTickets]);
+
+  useEffect(() => {
     if (!branchId || kioskToken) return;
     const ch = supabase
       .channel(`kds_${branchId}`)

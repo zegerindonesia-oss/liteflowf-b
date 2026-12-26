@@ -137,6 +137,16 @@ class LocalDatabaseStorage {
     });
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('local-db-changed', { detail: { table } }));
+      if (table === 'pos_kds_tickets' || table === 'pos_kds_ticket_items') {
+        try { localStorage.setItem('flow_kds_ping', String(Date.now())); } catch {}
+        try {
+          if (typeof BroadcastChannel !== 'undefined') {
+            const bc = new BroadcastChannel('flow_kds_sync');
+            bc.postMessage({ table, at: Date.now() });
+            bc.close();
+          }
+        } catch {}
+      }
     }
   }
 

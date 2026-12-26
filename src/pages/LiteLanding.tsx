@@ -175,8 +175,8 @@ const TABS = [
     k: 'Kasir & Display 3D',
     items: [
       ['POS Kasir Touch Offline', 'Transaksi cepat tanpa internet'],
-      ['Customer-Facing Display 3D', 'Layar pelanggan real-time + slide promo'],
-      ['Manajemen Meja & QR', 'Denah meja & open bill'],
+      ['Customer-Facing Display 3D', 'Layar pelanggan real-time + jadwal slide promo'],
+      ['Kitchen Display System (KDS)', 'Antrean dapur/barista real-time + recall tiket'],
       ['Split Bill', 'Pisah tagihan per item / nominal'],
       ['Cetak Thermal Bluetooth', 'Struk kasir, label & dapur'],
       ['Kas & Laporan Shift', 'Rekap X/Z, kas masuk/keluar & selisih laci'],
@@ -1121,7 +1121,8 @@ export const LiteLanding = () => {
             {[
               'Bayar 1x Seumur Hidup (Tanpa Iuran Bulanan)',
               'Jalan 100% Offline Tanpa Internet',
-              'Customer-Facing Display 3D (Layar Pelanggan Real-Time Offline)',
+              'Customer-Facing Display 3D (Layar Pelanggan Real-Time + Jadwal Promo)',
+              'Kitchen Display System (KDS Barista & Dapur + Recall Tiket)',
               'CRM & Marketing Pro (Segmentasi VIP, Loyalty, WA Blast & Meta Ads CSV)',
               'Promo Otomatis, Paket Bundling & Voucher POS',
               'Keamanan PIN Owner (Otorisasi Poin & Laporan Shift)',
@@ -1173,7 +1174,7 @@ export const LiteLanding = () => {
             <div className="rounded-3xl bg-background/5 border border-background/10 p-6 space-y-3 text-sm">
               {[
                 ['Aplikasi Kasir POS Offline + Meja QR + Printer Thermal Bluetooth', 'Rp 4.000.000'],
-                ['Customer-Facing Display 3D (Layar Pelanggan Real-Time + Slide Promo)', 'Rp 3.000.000'],
+                ['Customer-Facing Display 3D + Kitchen Display System (KDS Dapur & Barista)', 'Rp 4.500.000'],
                 ['CRM & Marketing Suite (Segmentasi VIP, Loyalty Poin, PIN Owner, WA Blast & Meta Ads CSV)', 'Rp 4.500.000'],
                 ['Manajemen Promo Otomatis, Paket Bundling & Voucher POS', 'Rp 2.500.000'],
                 ['Inventory, Bahan Baku, Resep BOM & Kalkulator HPP', 'Rp 4.000.000'],
