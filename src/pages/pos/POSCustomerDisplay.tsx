@@ -11,6 +11,7 @@ import {
   readCfdLocalState,
   subscribeCfdLocal,
 } from '@/lib/customer-display';
+import { cfdRelayTopic, createRelayChannel, removeRelayChannel, type CfdRelayPacket } from '@/lib/realtime-relay';
 import { modeLabel } from '@/lib/pos-order-modes';
 import { gdriveId, youtubeId } from '@/lib/tv-media';
 import { normalizeImageUrl } from '@/lib/image-url';
@@ -287,15 +288,18 @@ export default function POSCustomerDisplay() {
     return () => window.clearInterval(id);
   }, []);
 
+  const [activeCode, setActiveCode] = useState<string>(() => routeCode || localStorage.getItem('flow_cfd_pair_code') || '');
+
   const pairWith = useCallback(async (c: string) => {
+    const clean = c.trim();
+    if (!clean) return;
     setPairErr('');
-    const { data } = await (supabase as any).rpc('tv_pair', { _code: c });
-    if (data) {
-      setPaired(data);
-      localStorage.setItem('flow_cfd_branch', data);
-    } else {
-      setPairErr('Kode salah. Cek kode di POS Kasir → tombol Display / Pengaturan → Display Pelanggan.');
-    }
+    localStorage.setItem('flow_cfd_pair_code', clean);
+    setActiveCode(clean);
+    const { data } = await (supabase as any).rpc('tv_pair', { _code: clean });
+    const resolvedBranch = data || `relay-${clean}`;
+    setPaired(resolvedBranch);
+    localStorage.setItem('flow_cfd_branch', resolvedBranch);
   }, []);
 
   useEffect(() => {
@@ -345,6 +349,36 @@ export default function POSCustomerDisplay() {
     const poll = window.setInterval(loadConfig, 8000);
     return () => window.clearInterval(poll);
   }, [loadConfig]);
+
+  // Multi-device Wi-Fi Realtime Broadcast Relay (0 DB rows, Rp 0 server cost)
+  useEffect(() => {
+    const code = (routeCode || activeCode || '').trim();
+    if (!code) return;
+    const relayCh = createRelayChannel(cfdRelayTopic(code));
+    if (!relayCh) return;
+    relayCh
+      .on('broadcast', { event: 'cfd_state' }, ({ payload }) => {
+        const pkt = payload as CfdRelayPacket | undefined;
+        if (pkt?.config) {
+          setConfig((prev) => ({ ...(prev || ({} as CfdDisplayPayload)), ...pkt.config } as CfdDisplayPayload));
+        }
+        if (pkt?.state) applyLiveState(pkt.state);
+        setConnected(true);
+      })
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          setConnected(true);
+          void relayCh.send({ type: 'broadcast', event: 'cfd_request', payload: { at: Date.now() } });
+        }
+      });
+    const retry = window.setTimeout(() => {
+      void relayCh.send({ type: 'broadcast', event: 'cfd_request', payload: { at: Date.now() } });
+    }, 1500);
+    return () => {
+      window.clearTimeout(retry);
+      removeRelayChannel(relayCh);
+    };
+  }, [routeCode, activeCode, applyLiveState]);
 
   useEffect(() => {
     if (!branchId) return;

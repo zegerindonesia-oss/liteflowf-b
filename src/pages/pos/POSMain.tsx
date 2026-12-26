@@ -14,6 +14,15 @@ import { Menu, Wifi, WifiOff, Monitor, MonitorSmartphone, ChefHat, Armchair, Sho
 import { QRCodeSVG } from 'qrcode.react';
 import { publicOrigin } from '@/lib/table-qr';
 import { pushCfdStateToDb, type CfdLiveState } from '@/lib/customer-display';
+import {
+  cfdRelayTopic,
+  kdsRelayTopic,
+  createRelayChannel,
+  removeRelayChannel,
+  type KdsRelayActionPacket,
+} from '@/lib/realtime-relay';
+import { localDB } from '@/lib/local-db';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 import { CustomLabelButton } from '@/components/stock/CupStickerPrint';
 import { POSQuickMember } from '@/components/pos/POSQuickMember';
 import { POSReportsDialog } from '@/components/pos/POSReportsDialog';
@@ -67,11 +76,101 @@ const POSMain = () => {
   const [branchName, setBranchName] = useState('Cabang');
   const [cfdQrOpen, setCfdQrOpen] = useState(false);
   const [cfdCode, setCfdCode] = useState('');
+  const [kdsToken, setKdsToken] = useState('');
+  const cfdRelayRef = useRef<RealtimeChannel | null>(null);
+  const kdsRelayRef = useRef<RealtimeChannel | null>(null);
+  const latestCfdStateRef = useRef<CfdLiveState | null>(null);
+
   useEffect(() => {
-    if (!cfdQrOpen || !userProfile?.branch_id) return;
+    if (!userProfile?.branch_id) return;
     (supabase as any).rpc('tv_pairing_code', { _branch_id: userProfile.branch_id, _rotate: false })
       .then(({ data }: any) => { if (data) setCfdCode(data); });
-  }, [cfdQrOpen, userProfile?.branch_id]);
+    (supabase as any).rpc('kds_pairing_token', { _branch_id: userProfile.branch_id, _rotate: false })
+      .then(({ data }: any) => { if (data) setKdsToken(data); });
+  }, [userProfile?.branch_id]);
+
+  // Host Multi-Device Wi-Fi Relay for Customer-Facing Display (0 DB rows)
+  useEffect(() => {
+    if (!cfdCode || !userProfile?.branch_id) return;
+    const bId = userProfile.branch_id;
+    const ch = createRelayChannel(cfdRelayTopic(cfdCode));
+    if (!ch) return;
+    cfdRelayRef.current = ch;
+
+    const sendPacket = async (st?: CfdLiveState | null) => {
+      const stateToSend = st || latestCfdStateRef.current;
+      if (!stateToSend) return;
+      const { data: cfg } = await (supabase as any).rpc('get_customer_display_payload', { _code: cfdCode });
+      void ch.send({ type: 'broadcast', event: 'cfd_state', payload: { state: stateToSend, config: cfg || undefined } });
+    };
+
+    ch.on('broadcast', { event: 'cfd_request' }, () => {
+      void sendPacket();
+    }).subscribe((status) => {
+      if (status === 'SUBSCRIBED') void sendPacket();
+    });
+
+    return () => {
+      cfdRelayRef.current = null;
+      removeRelayChannel(ch);
+    };
+  }, [cfdCode, userProfile?.branch_id]);
+
+  // Host Multi-Device Wi-Fi Relay for Kitchen Display System (2-way, 0 DB rows)
+  useEffect(() => {
+    if (!kdsToken || !userProfile?.branch_id) return;
+    const ch = createRelayChannel(kdsRelayTopic(kdsToken));
+    if (!ch) return;
+    kdsRelayRef.current = ch;
+
+    const broadcastKds = async () => {
+      const { data } = await (supabase as any).rpc('kds_kiosk_tickets', { _token: kdsToken });
+      if (!data) return;
+      void ch.send({
+        type: 'broadcast',
+        event: 'kds_sync',
+        payload: { ...data, at: new Date().toISOString() },
+      });
+    };
+
+    ch.on('broadcast', { event: 'kds_request' }, () => {
+      void broadcastKds();
+    })
+      .on('broadcast', { event: 'kds_action' }, async ({ payload }) => {
+        const act = payload as KdsRelayActionPacket | undefined;
+        if (!act) return;
+        const nowIso = new Date().toISOString();
+        if (act.type === 'status' && act.ticket_id && act.status) {
+          const patch: any = { status: act.status, updated_at: nowIso };
+          if (act.status === 'cooking') patch.started_at = nowIso;
+          if (act.status === 'ready') patch.ready_at = nowIso;
+          if (act.status === 'served') patch.served_at = nowIso;
+          await supabase.from('pos_kds_tickets').update(patch).eq('id', act.ticket_id);
+        } else if (act.type === 'item' && act.item_id) {
+          const items = localDB.getTable('pos_kds_ticket_items').map((it) =>
+            it.id === act.item_id ? { ...it, is_done: Boolean(act.is_done), done_at: act.is_done ? nowIso : null } : it
+          );
+          await localDB.setTable('pos_kds_ticket_items', items);
+        }
+        void broadcastKds();
+      })
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') void broadcastKds();
+      });
+
+    const onDbChange = (e: Event) => {
+      const tbl = (e as CustomEvent)?.detail?.table;
+      if (tbl === 'pos_kds_tickets' || tbl === 'pos_kds_ticket_items') {
+        void broadcastKds();
+      }
+    };
+    window.addEventListener('local-db-changed', onDbChange);
+    return () => {
+      window.removeEventListener('local-db-changed', onDbChange);
+      kdsRelayRef.current = null;
+      removeRelayChannel(ch);
+    };
+  }, [kdsToken, userProfile?.branch_id]);
   const [orderType, setOrderType] = useState(() => getCachedDefaultMode(userProfile?.branch_id || null));
   const defaultModeRef = useRef(orderType);
   useEffect(() => {
@@ -567,8 +666,20 @@ const POSMain = () => {
       queue_number: receipt?.queue_number ?? null,
       updated_at: new Date().toISOString(),
     };
+    latestCfdStateRef.current = liveState;
     void pushCfdStateToDb(bId, liveState);
-  }, [userProfile?.branch_id, cart.items, cart.totals, totalPromoDiscount, orderType, selectedTable, customerName, member, redemption, paymentOpen, receipt]);
+    if (cfdRelayRef.current && cfdCode) {
+      void (supabase as any)
+        .rpc('get_customer_display_payload', { _code: cfdCode })
+        .then(({ data: cfg }: any) => {
+          void cfdRelayRef.current?.send({
+            type: 'broadcast',
+            event: 'cfd_state',
+            payload: { state: liveState, config: cfg || undefined },
+          });
+        });
+    }
+  }, [userProfile?.branch_id, cfdCode, cart.items, cart.totals, totalPromoDiscount, orderType, selectedTable, customerName, member, redemption, paymentOpen, receipt]);
 
   if (shiftLoading) {
     return (

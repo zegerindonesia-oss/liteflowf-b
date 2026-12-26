@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { ArrowLeft, Volume2, History, RotateCcw, QrCode, Coffee, Utensils, LayoutGrid } from 'lucide-react';
 import { unlockAudio } from '@/lib/audio';
+import { publicOrigin } from '@/lib/table-qr';
 
 const ONLINE = ['gofood', 'grabfood', 'shopeefood', 'zeger_app'];
 
@@ -37,7 +38,7 @@ const POSKitchen = ({ kiosk = false }: { kiosk?: boolean }) => {
     setPairToken(data); setPairOpen(true);
     if (rotate) toast.success('QR baru dibuat. Tablet lama harus scan ulang.');
   };
-  const pairUrl = pairToken ? `${window.location.origin}/kds?k=${pairToken}` : '';
+  const pairUrl = pairToken ? `${publicOrigin()}/kds?k=${pairToken}` : '';
   const [filter, setFilter] = useState<'all' | 'dine_in' | 'online'>('all');
   const [station, setStation] = useState<KDSStation>('all');
   const [recallOpen, setRecallOpen] = useState(false);

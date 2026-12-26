@@ -1,6 +1,14 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { playAlertBeep } from '@/lib/audio';
+import {
+  kdsRelayTopic,
+  createRelayChannel,
+  removeRelayChannel,
+  type KdsRelaySyncPacket,
+  type KdsRelayActionPacket,
+} from '@/lib/realtime-relay';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 
 export type KDSStatus = 'queued' | 'cooking' | 'ready' | 'served' | 'cancelled';
 
@@ -47,6 +55,41 @@ export const usePOSKDS = (branchId: string | null, kioskToken?: string | null) =
   const [recent, setRecent] = useState<KDSTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const lastCountRef = useRef(0);
+  const relayChRef = useRef<RealtimeChannel | null>(null);
+
+  // Multi-device Wi-Fi KDS Relay (for Tablet Dapur in kiosk mode)
+  useEffect(() => {
+    if (!kioskToken) return;
+    const ch = createRelayChannel(kdsRelayTopic(kioskToken));
+    if (!ch) return;
+    relayChRef.current = ch;
+    ch.on('broadcast', { event: 'kds_sync' }, ({ payload }) => {
+      const pkt = payload as KdsRelaySyncPacket | undefined;
+      if (!pkt) return;
+      setKioskError(null);
+      setKioskBranch({ id: pkt.branch_id, name: pkt.branch_name });
+      const merged = (pkt.tickets || []) as KDSTicket[];
+      setTickets(merged);
+      if (merged.length > lastCountRef.current && lastCountRef.current > 0) {
+        try { playAlertBeep({ times: 2, freq: 900, durationMs: 250, intervalMs: 350 }); } catch {}
+      }
+      lastCountRef.current = merged.length;
+      setRecent((pkt.recent || []) as KDSTicket[]);
+      setLoading(false);
+    }).subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        void ch.send({ type: 'broadcast', event: 'kds_request', payload: { at: Date.now() } });
+      }
+    });
+    const retry = window.setTimeout(() => {
+      void ch.send({ type: 'broadcast', event: 'kds_request', payload: { at: Date.now() } });
+    }, 1500);
+    return () => {
+      window.clearTimeout(retry);
+      relayChRef.current = null;
+      removeRelayChannel(ch);
+    };
+  }, [kioskToken]);
 
   const fetchTickets = useCallback(async () => {
     if (kioskToken) {
@@ -162,8 +205,15 @@ export const usePOSKDS = (branchId: string | null, kioskToken?: string | null) =
 
   const updateStatus = useCallback(async (ticketId: string, status: KDSStatus) => {
     if (kioskToken) {
+      setTickets((prev) =>
+        status === 'served'
+          ? prev.filter((t) => t.id !== ticketId)
+          : prev.map((t) => (t.id === ticketId ? { ...t, status } : t))
+      );
+      const act: KdsRelayActionPacket = { type: 'status', ticket_id: ticketId, status };
+      void relayChRef.current?.send({ type: 'broadcast', event: 'kds_action', payload: act });
       await (supabase as any).rpc('kds_kiosk_update', { _token: kioskToken, _ticket_id: ticketId, _status: status });
-      return fetchTickets();
+      return;
     }
     const patch: any = { status };
     if (status === 'cooking') patch.started_at = new Date().toISOString();
@@ -175,8 +225,10 @@ export const usePOSKDS = (branchId: string | null, kioskToken?: string | null) =
 
   const recallTicket = useCallback(async (ticketId: string) => {
     if (kioskToken) {
+      const act: KdsRelayActionPacket = { type: 'status', ticket_id: ticketId, status: 'ready' };
+      void relayChRef.current?.send({ type: 'broadcast', event: 'kds_action', payload: act });
       await (supabase as any).rpc('kds_kiosk_update', { _token: kioskToken, _ticket_id: ticketId, _status: 'ready' });
-      return fetchTickets();
+      return;
     }
     await supabase.from('pos_kds_tickets').update({ status: 'ready', served_at: null }).eq('id', ticketId);
     await fetchTickets();
@@ -184,7 +236,16 @@ export const usePOSKDS = (branchId: string | null, kioskToken?: string | null) =
 
   const toggleItemDone = useCallback(async (itemId: string, isDone: boolean) => {
     if (kioskToken) {
+      setTickets((prev) =>
+        prev.map((t) => ({
+          ...t,
+          items: t.items.map((it) => (it.id === itemId ? { ...it, is_done: isDone } : it)),
+        }))
+      );
+      const act: KdsRelayActionPacket = { type: 'item', ticket_id: '', item_id: itemId, is_done: isDone };
+      void relayChRef.current?.send({ type: 'broadcast', event: 'kds_action', payload: act });
       await (supabase as any).rpc('kds_kiosk_toggle_item', { _token: kioskToken, _item_id: itemId, _done: isDone });
+      return;
     } else {
       await supabase
         .from('pos_kds_ticket_items')
